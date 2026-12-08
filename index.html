@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>사이언스 비트 — SCIENCE STAGE</title>
+<meta name="claude:search" content="중학교 2학년 과학 단원별 곡을 고르는 4레인 리듬게임입니다. 미라이, 류, 세나, 유키 4명의 오리지널 2D 캐릭터와 콘서트 라이브 스테이지·스킬 컷인·피버 연출이 함께합니다.">
+<style>
+:root{--bg:#0b0d1f;--panel:#151936;--line:#2a2f5e;--txt:#eef0ff;--sub:#9aa0d0;--a:#4fd1ff;--b:#ff5fa2;--ok:#4ade80;--ng:#f87171;--gold:#ffd166;--char:#4fd1ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;background:radial-gradient(ellipse at top,#1d2257,#0b0d1f 70%);z-index:5}
+.hidden{display:none!important}
+.card{width:100%;max-width:480px;margin:auto;background:linear-gradient(180deg,#171c3ef4,#111532f4);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 16px 50px #000a,inset 0 1px 0 #ffffff18;backdrop-filter:blur(8px)}
+.card.wide{max-width:560px}
+h1{font-size:29px;letter-spacing:-.5px;line-height:1.15;background:linear-gradient(90deg,var(--a),#c084fc,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.unit{display:inline-block;margin:6px 0 8px;padding:3px 10px;border-radius:99px;background:#24295a;color:var(--char);font-size:12px;font-weight:700;letter-spacing:.2px}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:10px;padding:12px;border-radius:16px;background:radial-gradient(circle at 82% 45%,color-mix(in srgb,var(--char) 28%,#0e1130),#0e1130 85%);border:1px solid color-mix(in srgb,var(--char) 55%,#2a2f5e);position:relative;overflow:hidden;transition:border-color .25s,background .25s}
+.hero-info{flex:1;min-width:0;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:2px 9px;border-radius:99px;background:#0e1233cc;border:1px solid color-mix(in srgb,var(--char) 60%,transparent);font-size:11px;font-weight:800;color:var(--char);letter-spacing:.4px}
+.hero-bubble{margin-top:8px;padding:8px 11px;border-radius:12px 12px 12px 4px;background:#0c102ee6;border:1px solid color-mix(in srgb,var(--char) 55%,transparent);font-size:12.5px;line-height:1.45;color:#eef6ff;box-shadow:0 4px 14px #0005}
+.hero-bubble b{color:var(--char)}
+.hero-portrait{width:112px;height:152px;flex:none;border-radius:14px;overflow:hidden;border:2px solid color-mix(in srgb,var(--char) 75%,#fff);box-shadow:0 0 22px color-mix(in srgb,var(--char) 42%,transparent);position:relative;background:#0d102b}
+.hero-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;animation:floatHero 3.2s ease-in-out infinite}
+@keyframes floatHero{0%,100%{transform:scale(1.02) translateY(0)}50%{transform:scale(1.05) translateY(-3px)}}
+.char-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
+.char-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;border-radius:12px;border:1.5px solid var(--line);background:#0e1130;color:var(--sub);font-size:11.5px;font-weight:800;cursor:pointer;transition:.16s}
+.char-btn:hover{border-color:#5b64a6;transform:translateY(-1px)}
+.char-btn.on{border-color:var(--cc,var(--a));color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--cc,var(--a)) 26%,#14193d),#0f1333);box-shadow:0 0 16px color-mix(in srgb,var(--cc,var(--a)) 45%,transparent)}
+.char-btn img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--cc,#4fd1ff);background:#12173a}
+.char-btn .auto-ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,#4fd1ff33,#ff5fa233);border:2px solid #7f88d6}
+.char-btn small{font-size:9.5px;opacity:.78;font-weight:700;letter-spacing:.2px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
+input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e1130;color:var(--txt);font-size:15px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e1130;color:var(--sub);font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.seg button.on{border-color:var(--a);color:var(--txt);background:linear-gradient(135deg,#1a2b55,#241f52);box-shadow:0 0 14px #4fd1ff33}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;font-size:18px;font-weight:800;color:#0b0d1f;background:linear-gradient(90deg,var(--a),var(--b));cursor:pointer;box-shadow:0 6px 22px #4fd1ff33}
+.btn.ghost{background:#0e1130;color:var(--txt);border:1px solid var(--line);font-size:15px;margin-top:10px;box-shadow:none}
+.help{margin-top:14px;font-size:12.5px;color:var(--sub);line-height:1.6}
+.kbd{display:inline-block;padding:1px 7px;border-radius:5px;background:#24295a;color:var(--txt);font-weight:700}
+#quit{position:fixed;left:12px;top:12px;z-index:4;padding:6px 12px;border-radius:9px;border:1px solid #3c4480;background:#0e1130cc;color:#c8cff8;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+#fxToggleHud{position:fixed;left:86px;top:12px;z-index:4;padding:6px 11px;border-radius:9px;border:1px solid #3c4480;background:#0e1130cc;color:#4fd1ff;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+.res-hero{display:flex;align-items:center;gap:14px;margin:8px 0 6px;padding:12px;border-radius:16px;background:radial-gradient(circle at 22% 50%,color-mix(in srgb,var(--char) 28%,#0e1130),#0e1130 82%);border:1px solid color-mix(in srgb,var(--char) 55%,#2e3568)}
+.res-portrait{width:112px;height:152px;flex:none;border-radius:14px;overflow:hidden;border:2px solid var(--char);box-shadow:0 0 22px color-mix(in srgb,var(--char) 42%,transparent);background:#0d102b}
+.res-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.res-right{flex:1;text-align:center}
+.rank{font-size:66px;font-weight:900;text-align:center;line-height:1;text-shadow:0 0 24px currentColor}
+.res-quote{margin-top:8px;padding:8px 10px;border-radius:10px;background:#0b0f2bdd;border:1px solid color-mix(in srgb,var(--char) 45%,transparent);font-size:12.5px;line-height:1.45;color:#e6f6ff;text-align:left}
+.res-quote b{color:var(--char)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{background:#0e1130;border:1px solid #232854;border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--sub)}
+.review{margin-top:14px;font-size:14px;line-height:1.5}
+.review h3{font-size:15px;margin-bottom:6px}
+.review li{list-style:none;padding:8px 10px;border-radius:8px;background:#0e1130;margin-bottom:6px}
+.review li em{font-style:normal;color:var(--ok);font-weight:700}
+.muted{color:var(--sub);font-size:13px}
+.songs{display:grid;gap:10px;margin-top:6px}
+.song{position:relative;border-radius:14px;padding:12px 14px 11px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#0e1130),#0e1130 70%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .15s,border-color .15s}
+.song:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c) 82%,transparent)}
+.song-head{display:flex;align-items:center;gap:10px}
+.song-char-ico{width:38px;height:38px;border-radius:50%;flex:none;object-fit:cover;border:2px solid var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.song-head div{flex:1;min-width:0}
+.song-head b{display:block;font-size:17.5px;color:#fff}
+.song-head span{font-size:12px;color:var(--c)}
+.play{width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--c);color:#0b0d1f;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent);transition:transform .12s}
+.play:active{transform:scale(.94)}
+.top3{margin-top:9px;display:grid;gap:4px}
+.top3 li{list-style:none;display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 8px;border-radius:8px;background:#0b0d1f99}
+.top3 li.me{outline:2px solid var(--gold)}
+.top3 .m{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0b0d1f}
+.top3 .m1{background:#ffd166}.top3 .m2{background:#cbd5e1}.top3 .m3{background:#d4a373}
+.top3 .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top3 .sc{font-weight:800;font-variant-numeric:tabular-nums}
+.top3 .empty{color:var(--sub);background:none;padding:2px 8px}
+.newbest{margin-top:10px;text-align:center;font-weight:900;color:var(--gold)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="quit" class="hidden">■ 그만</button>
+<button id="fxToggleHud" class="hidden">✨ 연출 ON</button>
+
+<!-- 시작 화면 -->
+<div id="title" class="screen">
+  <div class="card wide">
+    <div class="hero" id="heroBox">
+      <div class="hero-info">
+        <h1>사이언스 비트</h1>
+        <div class="unit">중2 과학 리듬게임 · SCIENCE STAGE</div>
+        <div><span class="hero-badge" id="heroBadge">MIRAI · CYBER IDOL</span></div>
+        <div class="hero-bubble" id="heroBubble"><b>미라이:</b> 안녕! 오늘도 반짝이는 과학 라이브를 시작해볼까? ♪</div>
+      </div>
+      <div class="hero-portrait"><img id="heroImg" src="assets/mirai_stage.png" data-ch="mirai" alt="캐릭터"></div>
+    </div>
+
+    <label>무대 캐릭터 <span class="muted">(곡별 자동 또는 직접 선택)</span></label>
+    <div class="char-picker" id="charPicker"></div>
+
+    <div class="row">
+      <div><label>반</label><input id="inCls" type="text" placeholder="예: 2-3" maxlength="6"></div>
+      <div><label>이름</label><input id="inName" type="text" placeholder="이름" maxlength="10"></div>
+    </div>
+    <div class="row">
+      <div>
+        <label>난이도</label>
+        <div class="seg" id="diffSeg">
+          <button data-d="normal" class="on">보통</button>
+          <button data-d="hard">어려움</button>
+        </div>
+      </div>
+      <div>
+        <label>스테이지 연출</label>
+        <div class="seg" id="fxSeg">
+          <button data-fx="full" class="on">✨ 화려하게</button>
+          <button data-fx="simple">심플</button>
+        </div>
+      </div>
+    </div>
+    <label>싱크 보정: <b id="offVal">0</b> ms <span class="muted">(판정이 늦으면 +, 빠르면 −)</span></label>
+    <input id="inOff" type="range" min="-200" max="200" step="10" value="0">
+    <label>곡 선택 <span class="muted" id="boardMode"></span></label>
+    <div class="songs" id="songList"></div>
+    <div class="help">
+      문제를 읽고, 떨어지는 보기 중 <b>정답 칸</b>을 판정선에서 박자에 맞춰 누르세요.<br>
+      리듬 노트: <b>짧게 탭</b> · <b>길게 누르기</b>(끝까지 누르고 떼기) · <b>노란 선 = 두 개 동시</b><br>
+      콤보와 정답을 이어가면 <b>캐릭터 스킬 컷인</b>과 4인 합동 <b>✨ SCIENCE FEVER</b>가 발동해요!<br>
+      조작: <span class="kbd">D</span> <span class="kbd">F</span> <span class="kbd">J</span> <span class="kbd">K</span> 또는 레인 터치
+    </div>
+  </div>
+</div>
+
+<!-- 결과 화면 -->
+<div id="result" class="screen hidden">
+  <div class="card">
+    <div class="muted" id="resWho"></div>
+    <div class="res-hero" id="resHero">
+      <div class="res-portrait"><img id="resCharImg" src="assets/mirai_stage.png" data-ch="mirai" alt="캐릭터"></div>
+      <div class="res-right">
+        <div class="rank" id="resRank">A</div>
+        <div class="res-quote" id="resQuote"><b>미라이:</b> 멋진 무대였어! ♪</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="resScore">0</b><span>점수</span></div>
+      <div class="stat"><b id="resCorrect">0/12</b><span>정답</span></div>
+      <div class="stat"><b id="resCombo">0</b><span>최대 콤보</span></div>
+      <div class="stat"><b id="resPerfect">0</b><span>PERFECT</span></div>
+    </div>
+    <div class="review" id="resReview"></div>
+    <div class="newbest hidden" id="resNew">🏆 TOP 3 진입!</div>
+    <div class="song" id="resBoard" style="margin-top:12px"><div class="song-head"><div><b id="resSong"></b><span>이 곡의 TOP 3</span></div></div><ol class="top3" id="resTop"></ol></div>
+    <div class="muted" id="resSave" style="margin-top:10px"></div>
+    <button class="btn" id="againBtn">↻ 다시 하기</button>
+    <button class="btn ghost" id="homeBtn">곡 선택으로</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ★ 4인의 SCIENCE STAGE 오리지널 캐릭터 데이터
+   MIRAI (미라이) · RYU (류) · SENA (세나) · YUKI (유키)
+   ========================================================= */
+const CHARACTERS = [
+  {
+    id: 'mirai', name: '미라이', en: 'MIRAI', role: 'CYBER IDOL',
+    color: '#4fd1ff', accent2: '#ff5fa2',
+    stageSrc: 'assets/mirai_stage.png', cutinSrc: 'assets/mirai_cutin.png', iconSrc: 'assets/mirai_icon.png',
+    greet: '안녕! 나 미라이랑 반짝이는 과학 라이브 시작해볼까? ♪',
+    start: s => `「${s.title}」 · ${s.unit} 라이브 스타트! ♪`,
+    ok: ['정답 스파크! 완전 퍼펙트야! ⚡', '역시 천재 과학자야! 빛이 나! ✨', '박자도 정답도 최고야! ♪', '우와, 빛의 속도로 맞혔어! 🌟'],
+    ng: ['아차! 괜찮아, 다음 박자야! 💪', '흔들리지 마! 미라이가 응원할게! ♪', '다음 문제에서 바로 만회하자! ✨'],
+    combo: ['리듬이 완전히 살아있어! ⚡', '무대가 반짝이고 있어! ✨', '이 기세로 풀콤보 가자! ♪', '완벽한 파동 공명이야! 💎'],
+    fever: ['SCIENCE FEVER!! 무대 전체를 빛으로 채워줘! 🌈', '볼티지 MAX!! 다 같이 뛰어오르자! ✨'],
+    rank: {
+      S: '완벽한 라이브였어! 넌 진짜 사이언스 천재 아이돌이야!! ✨🌟',
+      A: '눈부신 연주였어! 다음엔 S랭크까지 꼭 노려보자! ♪',
+      B: '멋졌어! 아래 틀린 문제만 한 번 쓱 보면 완벽할 거야! 💡',
+      C: '끝까지 완주한 게 최고야! 리듬에 익숙해지면 금방 늘 거야! 💪'
+    }
+  },
+  {
+    id: 'ryu', name: '류', en: 'RYU', role: 'STREET VOCAL',
+    color: '#a78bfa', accent2: '#6366f1',
+    stageSrc: 'assets/ryu_stage.png', cutinSrc: 'assets/ryu_cutin.png', iconSrc: 'assets/ryu_icon.png',
+    greet: '리듬에 몸을 맡겨. 과학도 비트처럼 흐름을 타는 거야.',
+    start: s => `「${s.title}」 · ${s.unit}, 비트 올린다.`,
+    ok: ['오, 정확했어. 그 감각 그대로 가자.', '깔끔한 정답이야. 흐름 좋네! 🔥', '리듬도 원리도 완벽하게 잡았어.', '나이스 샷! 이 템포 놓치지 마. ⚡'],
+    ng: ['괜찮아. 비트 한 번 놓쳐도 다시 타면 돼.', '신경 쓰지 마, 다음 마디에 집중해.', '아쉽네. 다음 문제에서 깔끔하게 뒤집자.'],
+    combo: ['그루브 제대로 탔는데? 계속 가자! 🔥', '손끝에 리듬이 붙었어. 멋지다.', '관객들 분위기 올라왔다! ⚡', '이 콤보, 끝까지 이어가 보자고!'],
+    fever: ['볼티지 MAX! 지금부터가 진짜 스트리트 라이브다! 🔥', 'SCIENCE FEVER!! 무대 끝까지 흔들어! ⚡'],
+    rank: {
+      S: '완벽한 그루브였어. 오늘 무대의 주인공은 너다. 🔥',
+      A: '꽤 멋진 라이브였어. 다음엔 S랭크도 문제없겠는데?',
+      B: '나쁘지 않아. 틀린 문제만 짚고 가면 훨씬 세질 거야.',
+      C: '처음이 원래 제일 어려운 법이지. 한 판 더 하면서 감 잡자.'
+    }
+  },
+  {
+    id: 'sena', name: '세나', en: 'SENA', role: 'STAGE SHOW',
+    color: '#fbbf24', accent2: '#f43f5e',
+    stageSrc: 'assets/sena_stage.png', cutinSrc: 'assets/sena_cutin.png', iconSrc: 'assets/sena_icon.png',
+    greet: '자, 신사 숙녀 여러분! 화려한 과학 쇼가 막을 올립니다! ★',
+    start: s => `「${s.title}」 · ${s.unit} 쇼타임 개막! ★`,
+    ok: ['원더풀!! 완벽한 정답에 박수 갈채! ✨', '브라보! 마법 같은 과학 센스야! ★', '짜잔! 정확하게 맞혔어! 최고! 🎉', '환상적인 한 수! 무대가 들썩여! 🌟'],
+    ng: ['어이쿠! 쇼에 깜짝 해프닝은 빠질 수 없지! ★', '괜찮아! 다음 장면에서 대역전 쇼를 보여주자! ✨', '힘내! 아직 피날레는 남았어! 💪'],
+    combo: ['와아! 관객들이 환호하고 있어! ★', '화려한 연속 콤보! 눈을 뗄 수 없어! ✨', '이것이야말로 진정한 쇼타임! 🎉', '박자에 마법이 깃들었어! 🌟'],
+    fever: ['피버 타임 개막!! 마법 같은 무대를 펼쳐줘! 🌟', 'SCIENCE FEVER!! 오늘 밤 최고의 피날레야! ✨'],
+    rank: {
+      S: '기립 박수!! 역사에 남을 전설의 퍼펙트 쇼였어!! ★🌟',
+      A: '브라보! 정말 화려한 공연이었어! 다음엔 만점 도전! ✨',
+      B: '즐거운 쇼였어! 틀린 문제만 살짝 다듬으면 완벽해! 💡',
+      C: '무대에 선 것만으로도 멋진 도전이야! 다음 쇼는 더 빛날 거야! ★'
+    }
+  },
+  {
+    id: 'yuki', name: '유키', en: 'YUKI', role: 'NIGHT MELODY',
+    color: '#93c5fd', accent2: '#c084fc',
+    stageSrc: 'assets/yuki_stage.png', cutinSrc: 'assets/yuki_cutin.png', iconSrc: 'assets/yuki_icon.png',
+    greet: '조용히 귀를 기울여 봐… 네 안의 리듬과 선율이 들려. 🌙',
+    start: s => `「${s.title}」 · ${s.unit} 선율에 맞춰… 🌙`,
+    ok: ['맞았어… 아주 맑고 정확한 음색이야. ✨', '잘 찾았네… 별빛처럼 선명한 답이야. 🌙', '그대로야… 네 리듬이 아주 안정적이야.', '아름다운 화음이야… 잘했어. ♪'],
+    ng: ['괜찮아… 잠시 숨을 고르고 다시 이어가자.', '조금 어긋나도 괜찮아… 내가 옆에 있을게.', '서두르지 마… 다음 음을 천천히 들어봐. 🌙'],
+    combo: ['맑은 선율이 끊기지 않고 이어지고 있어… ♪', '밤하늘에 별이 하나씩 켜지는 기분이야… ✨', '이 고요한 집중력… 정말 멋져. 🌙', '소리가 하나로 겹쳐지고 있어…'],
+    fever: ['밤하늘 가득 선율이 퍼져나가… SCIENCE FEVER. 🌙✨', '모든 별이 노래하고 있어… 이 순간을 느껴줘. 🌌'],
+    rank: {
+      S: '완벽한 하모니였어… 오래도록 기억에 남을 선율이야. 🌙✨',
+      A: '참 맑고 깊은 연주였어… 다음엔 더 빛날 거야. ♪',
+      B: '따뜻한 무대였어. 틀린 부분만 조용히 되짚어 보자.',
+      C: '끝까지 노래해 줘서 고마워… 천천히 다시 맞춰가면 돼. 🌙'
+    }
+  }
+];
+const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
+
+// 그림 파일(assets/)이 없거나 못 불러올 때 쓰는 대체 그림 — 캐릭터 색 + 이름
+function fallbackArt(c) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.color}"/><stop offset="1" stop-color="${c.accent2}"/></linearGradient></defs>
+<rect width="300" height="420" fill="#12163a"/><rect width="300" height="420" fill="url(#g)" opacity=".55"/>
+<circle cx="150" cy="150" r="70" fill="#0e1233" opacity=".55"/><path d="M40 420c8-110 60-160 110-160s102 50 110 160z" fill="#0e1233" opacity=".55"/>
+<text x="150" y="172" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="64" fill="#fff">${c.name[0]}</text>
+<text x="150" y="350" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#fff">${c.en}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+document.addEventListener('error', e => {
+  const im = e.target;
+  if (im.tagName === 'IMG' && im.dataset.ch && !im.dataset.fb && CHAR_MAP[im.dataset.ch]) { im.dataset.fb = '1'; im.src = fallbackArt(CHAR_MAP[im.dataset.ch]); }
+}, true);
+function setCharImg(el, ch, src) { el.dataset.ch = ch.id; delete el.dataset.fb; el.src = src; }
+
+// 4인 이미지 프리로드 (Canvas drawImage용)
+const charImgs = {};
+CHARACTERS.forEach(c => {
+  const mk = src => { const im = new Image(); im.onerror = () => { im.onerror = null; im.src = fallbackArt(c); }; im.src = src; return im; };
+  charImgs[c.id] = { stage: mk(c.stageSrc), cutin: mk(c.cutinSrc), icon: mk(c.iconSrc) };
+});
+
+/* =========================================================
+   ① 곡(단원) 데이터 (각 곡에 어울리는 기본 캐릭터 charId 매칭!)
+   ========================================================= */
+const C3 = [130.81, 164.81, 196], Am = [220, 261.63, 329.63], F = [174.61, 220, 261.63], G = [196, 246.94, 293.66],
+      Dm = [146.83, 174.61, 220], Bb = [116.54, 146.83, 174.61], Em = [164.81, 196, 246.94], D = [146.83, 185, 220];
+const SONGS = [
+  {id: 'electric', charId: 'mirai', title: '스파크 라인', unit: '전기와 자기', bpm: 96, style: 'electro', color: '#4fd1ff', chords: [Am, F, C3, G], questions: [
+    {q:'털가죽으로 문지른 고무풍선이 전기를 띠는 현상은?', a:'마찰 전기', w:['전기 저항','자기장','전류']},
+    {q:'두 물체를 마찰할 때 이동하는 입자는?', a:'전자', w:['원자핵','양성자','중성자']},
+    {q:'대전체를 가까이 하면 금속 양 끝이 서로 다른 전기를 띠는 현상은?', a:'정전기 유도', w:['마찰 전기','전류','자기력']},
+    {q:'전류의 단위는?', a:'A', w:['V','Ω','N']},
+    {q:'전압의 단위는?', a:'V', w:['A','Ω','W']},
+    {q:'저항이 일정할 때 전압을 2배로 하면 전류는?', a:'2배', w:['1/2배','4배','변화 없음']},
+    {q:'전압 6 V, 전류 2 A일 때 저항은?', a:'3 Ω', w:['12 Ω','8 Ω','4 Ω']},
+    {q:'회로에서 전자가 이동하는 방향은?', a:'(−)극→(+)극', w:['(+)극→(−)극','양방향','이동 안 함']},
+    {q:'저항을 직렬로 연결하면 각 저항에 흐르는 전류는?', a:'모두 같다', w:['모두 다르다','0이 된다','2배가 된다']},
+    {q:'자석 바깥에서 자기장의 방향은?', a:'N극→S극', w:['S극→N극','시계 방향','방향 없음']},
+    {q:'직선 도선에 전류가 흐를 때 주위 자기장의 모양은?', a:'동심원', w:['직선','나선','정사각형']},
+    {q:'자기장 속 도선이 받는 힘을 이용해 회전하는 장치는?', a:'전동기', w:['전구','전열기','건전지']},
+  ]},
+  {id: 'breath', charId: 'yuki', title: '숨결 루프', unit: '호흡과 배설', bpm: 88, style: 'chill', color: '#4ade80', chords: [F, C3, Dm, Bb], questions: [
+    {q:'폐에서 기체 교환이 일어나는 작은 공기 주머니는?', a:'폐포', w:['기관지','기관','융털']},
+    {q:'숨을 들이쉴 때 갈비뼈는?', a:'올라간다', w:['내려간다','변화 없음','앞뒤로 흔들림']},
+    {q:'숨을 들이쉴 때 가로막은?', a:'내려간다', w:['올라간다','변화 없음','사라진다']},
+    {q:'숨을 들이쉴 때 흉강의 부피는?', a:'커진다', w:['작아진다','같다','0이 된다']},
+    {q:'폐포에서 모세혈관으로 이동하는 기체는?', a:'산소', w:['이산화 탄소','질소','수소']},
+    {q:'폐포와 모세혈관 사이 기체 교환의 원리는?', a:'확산', w:['여과','연소','응결']},
+    {q:'단백질이 분해될 때 생기는 독성이 강한 노폐물은?', a:'암모니아', w:['이산화 탄소','포도당','산소']},
+    {q:'간에서 암모니아가 바뀌어 만들어지는 물질은?', a:'요소', w:['포도당','지방산','아미노산']},
+    {q:'혈액 속 노폐물을 걸러 오줌을 만드는 기관은?', a:'콩팥', w:['방광','간','폐']},
+    {q:'콩팥에서 오줌을 만드는 기본 단위는?', a:'네프론', w:['폐포','뉴런','융털']},
+    {q:'사구체에서 보먼주머니로 물질이 이동하는 과정은?', a:'여과', w:['재흡수','분비','확산']},
+    {q:'세뇨관에서 포도당이 모세혈관으로 되돌아가는 과정은?', a:'재흡수', w:['여과','분비','배출']},
+  ]},
+  {id: 'stars', charId: 'yuki', title: '별빛 시차', unit: '별과 우주', bpm: 104, style: 'space', color: '#c084fc', chords: [Em, C3, G, D], questions: [
+    {q:'지구 공전 때문에 가까운 별의 위치가 달라 보이는 각의 1/2은?', a:'연주 시차', w:['시차','등급','광년']},
+    {q:'연주 시차가 1″인 별까지의 거리는?', a:'1 pc', w:['1 광년','1 AU','10 pc']},
+    {q:'연주 시차가 클수록 별까지의 거리는?', a:'가깝다', w:['멀다','같다','알 수 없다']},
+    {q:'같은 별까지의 거리가 2배가 되면 밝기는?', a:'1/4배', w:['1/2배','2배','4배']},
+    {q:'1등급 별은 6등급 별보다 약 몇 배 밝을까?', a:'100배', w:['5배','10배','1000배']},
+    {q:'별을 10 pc 거리에 두었다고 가정한 밝기 등급은?', a:'절대 등급', w:['겉보기 등급','연주 시차','광도']},
+    {q:'표면 온도가 가장 높은 별의 색은?', a:'파란색', w:['붉은색','노란색','주황색']},
+    {q:'겉보기 등급의 숫자가 작을수록 별은?', a:'밝게 보인다', w:['어둡게 보인다','멀리 있다','온도가 낮다']},
+    {q:'태양계가 속해 있는 은하는?', a:'우리은하', w:['안드로메다','마젤란은하','타원 은하']},
+    {q:'우리은하를 옆에서 본 모양은?', a:'볼록한 원반', w:['공 모양','막대 모양','고리 모양']},
+    {q:'태양계는 우리은하의 어디에 있을까?', a:'나선팔', w:['은하 중심','헤일로','은하 밖']},
+    {q:'성간 물질이 모여 구름처럼 보이는 천체는?', a:'성운', w:['성단','혜성','행성']},
+  ]},
+  {id: 'property', charId: 'ryu', title: '밀도 스윙', unit: '물질의 특성', bpm: 100, style: 'funk', color: '#fb923c', chords: [Dm, G, C3, Am], questions: [
+    {q:'물질의 양에 관계없이 그 물질만 가지는 고유한 성질은?', a:'물질의 특성', w:['부피','질량','온도']},
+    {q:'밀도를 구하는 식은?', a:'질량÷부피', w:['부피÷질량','질량×부피','질량+부피']},
+    {q:'질량 20 g, 부피 10 cm³인 물질의 밀도는?', a:'2 g/cm³', w:['0.5 g/cm³','200 g/cm³','10 g/cm³']},
+    {q:'물보다 밀도가 작은 물체를 물에 넣으면?', a:'뜬다', w:['가라앉는다','녹는다','끓는다']},
+    {q:'용매 100 g에 최대로 녹을 수 있는 용질의 g 수는?', a:'용해도', w:['밀도','끓는점','어는점']},
+    {q:'고체의 용해도는 대체로 온도가 높을수록?', a:'커진다', w:['작아진다','같다','0이 된다']},
+    {q:'기체의 용해도는 온도가 높을수록?', a:'작아진다', w:['커진다','같다','무한히 커짐']},
+    {q:'외부 압력이 낮아지면 물의 끓는점은?', a:'낮아진다', w:['높아진다','변화 없음','0 ℃가 됨']},
+    {q:'끓는점 차이를 이용해 액체 혼합물을 분리하는 방법은?', a:'증류', w:['거름','재결정','자석 이용']},
+    {q:'온도에 따른 용해도 차이로 순수한 고체를 얻는 방법은?', a:'재결정', w:['증류','거름','분별 깔때기']},
+    {q:'서로 섞이지 않는 물과 식용유를 분리하는 도구는?', a:'분별 깔때기', w:['거름종이','증류 장치','자석']},
+    {q:'사인펜 잉크의 색소를 이동 속도 차이로 분리하는 방법은?', a:'크로마토그래피', w:['증류','재결정','거름']},
+  ]},
+  {id: 'geosphere', charId: 'ryu', title: '맨틀 그루브', unit: '지권의 변화', bpm: 92, style: 'rock', color: '#d6a565', chords: [Am, G, F, Em], questions: [
+    {q:'지권의 층상 구조 중 가장 바깥층은?', a:'지각', w:['맨틀','외핵','내핵']},
+    {q:'지구 내부에서 부피가 가장 큰 층은?', a:'맨틀', w:['지각','외핵','내핵']},
+    {q:'액체 상태로 추정되는 지구 내부의 층은?', a:'외핵', w:['내핵','맨틀','지각']},
+    {q:'지구 내부 구조를 알아내는 데 주로 이용하는 것은?', a:'지진파', w:['화석','화산재','위성 사진']},
+    {q:'광물 가루의 색(조흔색)을 확인할 때 쓰는 것은?', a:'조흔판', w:['묽은 염산','자석','돋보기']},
+    {q:'방해석에 묽은 염산을 떨어뜨리면?', a:'거품이 난다', w:['색이 변한다','자석에 붙는다','변화 없음']},
+    {q:'마그마가 식어서 만들어진 암석은?', a:'화성암', w:['퇴적암','변성암','토양']},
+    {q:'마그마가 땅속 깊은 곳에서 천천히 식으면 결정 크기는?', a:'크다', w:['작다','결정이 없다','항상 같다']},
+    {q:'퇴적암에서 볼 수 있는 줄무늬 구조는?', a:'층리', w:['엽리','주상 절리','결정면']},
+    {q:'높은 열과 압력을 받아 만들어진 암석은?', a:'변성암', w:['화성암','퇴적암','토양']},
+    {q:'암석이 오랜 시간에 걸쳐 부서지고 분해되는 현상은?', a:'풍화', w:['퇴적','변성','분출']},
+    {q:'암석이 풍화되어 만들어진, 식물이 자랄 수 있는 흙은?', a:'토양', w:['마그마','광물','화석']},
+  ]},
+  {id: 'light', charId: 'mirai', title: '프리즘 웨이브', unit: '빛과 파동', bpm: 112, style: 'electro', color: '#facc15', chords: [C3, G, Am, F], questions: [
+    {q:'빛의 삼원색은?', a:'빨강·초록·파랑', w:['빨강·노랑·파랑','빨강·초록·노랑','노랑·청록·자홍']},
+    {q:'빨간빛과 초록빛을 합성하면 어떤 색으로 보일까?', a:'노란색', w:['흰색','자홍색','청록색']},
+    {q:'빛의 삼원색을 모두 합성하면?', a:'흰색', w:['검은색','노란색','회색']},
+    {q:'평면거울에 비친 상의 특징은?', a:'좌우가 바뀜', w:['위아래 바뀜','크게 보임','작게 보임']},
+    {q:'빛이 반사될 때 입사각과 반사각의 크기는?', a:'같다', w:['입사각이 큼','반사각이 큼','관계없다']},
+    {q:'빛이 물에서 공기로 나갈 때 경계면에서 꺾이는 현상은?', a:'굴절', w:['반사','합성','흡수']},
+    {q:'가운데가 가장자리보다 두꺼운 렌즈는?', a:'볼록 렌즈', w:['오목 렌즈','평면 거울','오목 거울']},
+    {q:'오목 렌즈로 물체를 보면 어떻게 보일까?', a:'작게 보인다', w:['크게 보인다','안 보인다','색이 바뀐다']},
+    {q:'매질의 한 점이 한 번 진동하는 데 걸리는 시간은?', a:'주기', w:['진폭','파장','진동수']},
+    {q:'이웃한 마루와 마루 사이의 거리는?', a:'파장', w:['진폭','주기','진동수']},
+    {q:'소리의 크기(세기)를 결정하는 요소는?', a:'진폭', w:['진동수','파형','파장']},
+    {q:'소리의 높낮이를 결정하는 요소는?', a:'진동수', w:['진폭','파형','매질']},
+  ]},
+  {id: 'matter', charId: 'sena', title: '원자 댄스', unit: '물질의 구성', bpm: 104, style: 'funk', color: '#f472b6', chords: [Em, Am, D, G], questions: [
+    {q:'더 이상 다른 물질로 분해되지 않는, 물질의 기본 성분은?', a:'원소', w:['분자','화합물','혼합물']},
+    {q:'물을 전기 분해하면 생기는 두 기체는?', a:'수소·산소', w:['수소·질소','산소·탄소','질소·산소']},
+    {q:'불꽃 반응에서 나트륨의 불꽃색은?', a:'노란색', w:['보라색','청록색','빨간색']},
+    {q:'불꽃 반응에서 구리의 불꽃색은?', a:'청록색', w:['노란색','보라색','주황색']},
+    {q:'원자의 중심에 있으며 (+)전하를 띠는 것은?', a:'원자핵', w:['전자','분자','음이온']},
+    {q:'원자가 전기적으로 중성인 까닭: 원자핵과 전자의 전하량 크기가?', a:'같아서', w:['핵이 커서','전자가 없어서','달라서']},
+    {q:'물질의 성질을 가지는 가장 작은 입자는?', a:'분자', w:['원자핵','원소','전자']},
+    {q:'원소 기호 Na가 나타내는 원소는?', a:'나트륨', w:['질소','네온','니켈']},
+    {q:'물(H₂O) 분자 1개를 이루는 원자의 수는?', a:'3개', w:['2개','1개','4개']},
+    {q:'원자가 전자를 잃으면 만들어지는 이온은?', a:'양이온', w:['음이온','중성 원자','분자']},
+    {q:'염화 이온(Cl⁻)은 염소 원자가 전자를 어떻게 한 것일까?', a:'1개 얻음', w:['1개 잃음','2개 얻음','변화 없음']},
+    {q:'선 스펙트럼을 비교하면 알 수 있는 것은?', a:'원소의 종류', w:['물질의 질량','물질의 부피','물질의 온도']},
+  ]},
+  {id: 'plant', charId: 'sena', title: '초록 에너지', unit: '식물과 에너지', bpm: 84, style: 'chill', color: '#a3e635', chords: [G, Em, C3, D], questions: [
+    {q:'광합성이 일어나는 세포 속 기관은?', a:'엽록체', w:['미토콘드리아','핵','세포벽']},
+    {q:'광합성의 재료가 되는 기체는?', a:'이산화 탄소', w:['산소','질소','수소']},
+    {q:'광합성 결과 만들어져 기공으로 나가는 기체는?', a:'산소', w:['이산화 탄소','질소','메테인']},
+    {q:'광합성으로 처음 만들어지는 양분은?', a:'포도당', w:['녹말','단백질','지방']},
+    {q:'잎에 녹말이 있는지 확인할 때 쓰는 용액은?', a:'아이오딘 용액', w:['BTB 용액','석회수','페놀프탈레인']},
+    {q:'빛이 세질수록 광합성량은?', a:'늘다가 일정', w:['계속 늘어남','줄어든다','변화 없음']},
+    {q:'잎의 기공을 둘러싸고 기공을 여닫는 세포는?', a:'공변세포', w:['표피 세포','뿌리털','물관']},
+    {q:'잎의 기공을 통해 물이 수증기로 빠져나가는 현상은?', a:'증산 작용', w:['광합성','호흡','삼투']},
+    {q:'증산 작용이 가장 활발한 조건은?', a:'햇빛이 강할 때', w:['습도가 높을 때','밤일 때','바람이 없을 때']},
+    {q:'식물의 호흡은 언제 일어날까?', a:'낮과 밤 항상', w:['낮에만','밤에만','비 올 때만']},
+    {q:'식물이 호흡으로 양분을 분해해 얻는 것은?', a:'에너지', w:['산소','포도당','빛']},
+    {q:'광합성으로 만든 양분이 이동하는 통로는?', a:'체관', w:['물관','기공','뿌리털']},
+  ]},
+];
+
+/* ② 온라인 TOP 3용 Firebase 설정 (null이면 이 기기에만 기록) */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBbfgZxVutrbYtuYLhGG8VTD_jQBhCVHGA",
+  authDomain: "element-game-4b45e.firebaseapp.com",
+  projectId: "element-game-4b45e",
+  storageBucket: "element-game-4b45e.firebasestorage.app",
+  messagingSenderId: "448034181816",
+  appId: "1:448034181816:web:b7679498b043ebc9445a4d"
+};
+
+/* ---------- 리듬 설정 ---------- */
+let song = SONGS[0], BPM = 96, BEAT = 60 / BPM, BAR = BEAT * 4;
+let selectedCharMode = 'auto'; // 'auto' | 'mirai' | 'ryu' | 'sena' | 'yuki'
+let activeChar = CHARACTERS[0];
+
+function resolveChar(s) {
+  if (selectedCharMode !== 'auto' && CHAR_MAP[selectedCharMode]) return CHAR_MAP[selectedCharMode];
+  return CHAR_MAP[s.charId] || CHARACTERS[0];
+}
+function setSong(s) {
+  song = s; BPM = s.bpm; BEAT = 60 / BPM; BAR = BEAT * 4;
+  activeChar = resolveChar(s);
+}
+
+const WIN = {perfect: .075, great: .14, good: .21};
+const DIFF = {normal: {travel: 2.3}, hard: {travel: 1.6}};
+const PATTERNS = {
+  normal: [
+    [[1,'t'],[2,'t'],[3,'d']],
+    [[1,'h',1.5],[3,'d']],
+    [[1,'d'],[2,'t'],[2.5,'t'],[3,'t']],
+    [[1,'t'],[2,'h',2]],
+    [[1,'d'],[2,'h',1.5]],
+    [[1,'t',0],[1.5,'t',1],[2,'t',2],[3,'d']],
+  ],
+  hard: [
+    [[1,'t'],[1.5,'t'],[2,'t'],[3,'d'],[4,'h',1.5],[6,'d']],
+    [[1,'h',3],[2,'t'],[2.5,'t'],[3,'t'],[5,'d'],[6,'t']],
+    [[1,'d'],[2,'d'],[2.5,'t'],[3,'d'],[4,'t'],[4.5,'t'],[5,'h',1]],
+    [[1,'t',0],[1.5,'t',1],[2,'t',2],[2.5,'t',3],[3,'d'],[4,'t',3],[4.5,'t',2],[5,'t',1],[5.5,'t',0],[6,'d']],
+    [[1,'H',2],[4,'t'],[4.5,'t'],[5,'d'],[6,'t']],
+    [[1,'d'],[1.5,'t'],[2,'h',2],[3,'t'],[3.5,'t'],[5,'d'],[5.5,'t'],[6,'d']],
+  ]
+};
+const INTRO = {normal: [[4,'t'],[5,'t'],[6,'d']], hard: [[4,'t'],[4.5,'t'],[5,'t'],[5.5,'t'],[6,'d'],[7,'t']]};
+const LANE_COLORS = ['#4fd1ff', '#a78bfa', '#ff5fa2', '#ffd166'];
+const KEYS = {KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3};
+
+/* ---------- 상태 ---------- */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+let diff = 'normal', offsetMs = 0, fxMode = 'full';
+let ac = null, master = null, noiseBuf = null;
+let t0 = 0, schedStep = 0, schedTimer = null, running = false;
+let items = [], endTime = 0;
+let score = 0, combo = 0, maxCombo = 0, nPerfect = 0, correct = 0, correctStreak = 0, wrongList = [];
+let judgeFx = null, laneFlash = [0, 0, 0, 0], answerFx = null;
+
+/* ---------- 스테이지 · 캐릭터 리액션 · 피버 · 컷인 상태 ---------- */
+let fever = 0, feverActive = false, feverEndAt = 0;
+let stageFlash = {alpha: 0, color: '#4fd1ff'};
+let cutin = null; // {title, sub, char, color, at, dur, isFever}
+let stageCharFx = {
+  mood: 'normal',       // normal | happy | fever | oops
+  moodUntil: 0,
+  quote: '',
+  quoteUntil: 0,
+  hitPulse: 0,
+  shakeUntil: 0,
+  flareAt: 0,
+  flareColor: '#4fd1ff',
+};
+const particles = [];
+const rings = [];
+const bgStars = Array.from({length: 52}, (_, i) => ({
+  x: Math.random(), y: Math.random(),
+  r: 1.2 + Math.random() * 2.8,
+  sp: .012 + Math.random() * .032,
+  ph: Math.random() * 6.28,
+  kind: i % 5 === 0 ? 'star' : i % 7 === 0 ? 'note' : 'orb'
+}));
+const pickOne = arr => arr[Math.random() * arr.length | 0];
+
+try { offsetMs = +localStorage.getItem('sb_offset') || 0; } catch (e) {}
+try { fxMode = localStorage.getItem('sb_fx') === 'simple' ? 'simple' : 'full'; } catch (e) {}
+try {
+  const sc = localStorage.getItem('sb_char');
+  if (sc === 'auto' || CHAR_MAP[sc]) selectedCharMode = sc;
+} catch (e) {}
+$('inOff').value = offsetMs; $('offVal').textContent = offsetMs;
+try { $('inCls').value = localStorage.getItem('sb_cls') || ''; $('inName').value = localStorage.getItem('sb_name') || ''; } catch (e) {}
+
+function syncFxUI() {
+  document.querySelectorAll('#fxSeg button').forEach(b => b.classList.toggle('on', b.dataset.fx === fxMode));
+  $('fxToggleHud').textContent = fxMode === 'full' ? '✨ 연출 ON' : '연출 OFF';
+  $('fxToggleHud').style.color = fxMode === 'full' ? '#4fd1ff' : '#9aa0d0';
+}
+syncFxUI();
+
+function updateHeroPreview(ch, customBubble) {
+  document.documentElement.style.setProperty('--char', ch.color);
+  setCharImg($('heroImg'), ch, ch.stageSrc);
+  $('heroBadge').textContent = `${ch.en} (${ch.name}) · ${ch.role}`;
+  $('heroBubble').innerHTML = customBubble || `<b>${esc(ch.name)}:</b> ${esc(ch.greet)}`;
+}
+
+function renderCharPicker() {
+  const autoHtml = `<button class="char-btn ${selectedCharMode === 'auto' ? 'on' : ''}" data-c="auto" style="--cc:#4fd1ff">
+    <div class="auto-ico">✨</div><span>곡별 자동</span><small>4인 매칭</small>
+  </button>`;
+  const charsHtml = CHARACTERS.map(c => `<button class="char-btn ${selectedCharMode === c.id ? 'on' : ''}" data-c="${c.id}" style="--cc:${c.color}">
+    <img src="${c.iconSrc}" data-ch="${c.id}" alt="${esc(c.name)}"><span>${esc(c.name)}</span><small>${c.en}</small>
+  </button>`).join('');
+  $('charPicker').innerHTML = autoHtml + charsHtml;
+  document.querySelectorAll('#charPicker .char-btn').forEach(btn => {
+    btn.onclick = () => {
+      selectedCharMode = btn.dataset.c;
+      try { localStorage.setItem('sb_char', selectedCharMode); } catch (e) {}
+      renderCharPicker();
+      const ch = selectedCharMode === 'auto' ? CHARACTERS[0] : CHAR_MAP[selectedCharMode];
+      updateHeroPreview(ch, selectedCharMode === 'auto'
+        ? `<b>${esc(ch.name)}:</b> 곡별 자동 모드! 8개 단원마다 어울리는 멤버가 무대에 올라가! ✨`
+        : null);
+    };
+  });
+}
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- 도형 & 파티클 이펙트 헬퍼 ---------- */
+function drawStarShape(g, x, y, rOuter, rInner, pts = 4, rot = 0) {
+  g.beginPath();
+  for (let i = 0; i < pts * 2; i++) {
+    const r = i % 2 === 0 ? rOuter : rInner;
+    const a = rot + (i * Math.PI) / pts;
+    const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+  }
+  g.closePath();
+}
+
+function spawnHitFx(lane, gradeTxt, isQuizOk = false) {
+  if (fxMode !== 'full') return;
+  const L = layout();
+  const x = L.x0 + (lane + .5) * L.lw, y = L.hitY;
+  const col = isQuizOk ? '#4ade80' : ({PERFECT: '#ffd166', GREAT: activeChar.color, GOOD: '#a78bfa'}[gradeTxt] || LANE_COLORS[lane]);
+  rings.push({x, y, r: 10, maxR: isQuizOk ? 118 : (gradeTxt === 'PERFECT' ? 80 : 54), color: col, at: performance.now(), dur: isQuizOk ? 520 : 360});
+  const count = isQuizOk ? 24 : (gradeTxt === 'PERFECT' ? 14 : 8);
+  for (let i = 0; i < count; i++) {
+    const ang = -Math.PI + Math.random() * Math.PI * 2;
+    const spd = (isQuizOk ? 145 : 90) + Math.random() * 210;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 70,
+      size: (gradeTxt === 'PERFECT' || isQuizOk ? 5 : 3.5) + Math.random() * 5,
+      color: i % 3 === 0 ? '#ffffff' : (isFeverMode() && i % 2 === 0 ? activeChar.accent2 : col),
+      kind: i % 2 === 0 ? 'star' : 'diamond',
+      at: performance.now(),
+      dur: 420 + Math.random() * 340,
+      rot: Math.random() * 6.28,
+      vrot: (Math.random() - .5) * 8
+    });
+  }
+}
+function spawnHoldSpark(lane) {
+  if (fxMode !== 'full' || Math.random() > 0.45) return;
+  const L = layout();
+  const x = L.x0 + (lane + .5) * L.lw + (Math.random() - .5) * (L.lw * 0.55);
+  particles.push({
+    x, y: L.hitY,
+    vx: (Math.random() - .5) * 60,
+    vy: -120 - Math.random() * 140,
+    size: 3.5 + Math.random() * 4,
+    color: Math.random() < .35 ? '#fff' : LANE_COLORS[lane],
+    kind: 'star',
+    at: performance.now(),
+    dur: 380 + Math.random() * 220,
+    rot: Math.random() * 6.28,
+    vrot: (Math.random() - .5) * 6
+  });
+}
+function isFeverMode() { return feverActive && performance.now() < feverEndAt; }
+
+function setStageMood(mood, ms, quote, flareColor) {
+  const tNow = performance.now();
+  stageCharFx.mood = mood;
+  stageCharFx.moodUntil = tNow + ms;
+  if (quote) { stageCharFx.quote = quote; stageCharFx.quoteUntil = tNow + Math.max(ms, 2400); }
+  if (mood === 'oops') stageCharFx.shakeUntil = tNow + 360;
+  if (flareColor) { stageCharFx.flareAt = tNow; stageCharFx.flareColor = flareColor; }
+}
+function triggerCutin(title, sub, ch, color, isFever = false) {
+  if (fxMode !== 'full') return;
+  cutin = {title, sub, char: ch || activeChar, color, isFever, at: performance.now(), dur: isFever ? 2200 : 1750};
+  stageFlash = {alpha: isFever ? 0.38 : 0.18, color};
+  stageCharFx.flareAt = performance.now();
+  stageCharFx.flareColor = color;
+  if (isFever) feverSfx(); else cutinSfx();
+}
+function addFever(amount) {
+  if (isFeverMode()) return;
+  fever = Math.max(0, Math.min(100, fever + amount));
+  if (fever >= 100) {
+    feverActive = true;
+    feverEndAt = performance.now() + 10000;
+    const q = pickOne(activeChar.fever);
+    setStageMood('fever', 10000, q, '#ffd166');
+    triggerCutin(`✨ ${activeChar.en} · FEVER!!`, q, activeChar, '#ffd166', true);
+    if (fxMode === 'full') {
+      for (let i = 0; i < 38; i++) {
+        particles.push({
+          x: Math.random() * W, y: H * 0.72 + Math.random() * H * 0.2,
+          vx: (Math.random() - .5) * 180, vy: -240 - Math.random() * 280,
+          size: 5 + Math.random() * 6,
+          color: ['#4fd1ff', '#ff5fa2', '#ffd166', '#c084fc', '#4ade80'][i % 5],
+          kind: 'star', at: performance.now(), dur: 900 + Math.random() * 500,
+          rot: Math.random() * 6.28, vrot: (Math.random() - .5) * 7
+        });
+      }
+    }
+  }
+}
+
+/* ---------- 채보 생성 ---------- */
+let pairId = 0;
+function placePattern(base, pat) {
+  const mirror = Math.random() < .5;
+  const busy = [-1, -1, -1, -1];
+  let last = -1;
+  const free = (l, t) => busy[l] < t - .01;
+  const pick = (t, ex = []) => {
+    let c = [0, 1, 2, 3].filter(l => free(l, t) && !ex.includes(l) && l !== last);
+    if (!c.length) c = [0, 1, 2, 3].filter(l => free(l, t) && !ex.includes(l));
+    return c.length ? c[Math.random() * c.length | 0] : -1;
+  };
+  const tap = (t, lane, pair) => items.push({type: 'note', t, lane, pair, done: false});
+  const hold = (t, len, lane, pair) => { items.push({type: 'hold', t, end: t + len * BEAT, lane, pair, head: false, holding: false, done: false}); busy[lane] = t + len * BEAT; };
+  for (const [b, k, len, fix] of pat) {
+    const t = base + b * BEAT;
+    if (k === 't') {
+      let l = fix !== undefined ? (mirror ? 3 - fix : fix) : pick(t);
+      if (l < 0 || !free(l, t)) l = pick(t);
+      if (l >= 0) { tap(t, l, 0); last = l; }
+    } else if (k === 'h') {
+      const l = pick(t); if (l >= 0) { hold(t, len, l, 0); last = l; }
+    } else {
+      const a = pick(t), c = pick(t, [a]);
+      if (a < 0 || c < 0) continue;
+      pairId++;
+      if (k === 'd') { tap(t, a, pairId); tap(t, c, pairId); }
+      else { hold(t, len, a, pairId); hold(t, len, c, pairId); }
+      last = -1;
+    }
+  }
+}
+function buildChart() {
+  items = []; pairId = 0;
+  placePattern(0, INTRO[diff]);
+  const qs = shuffle(song.questions.slice());
+  let deck = [];
+  qs.forEach((Q, i) => {
+    const h = 2 * BAR + i * 2 * BAR;
+    const opts = shuffle([Q.a, ...Q.w]);
+    items.push({type: 'row', t: h, opts, ans: opts.indexOf(Q.a), q: Q.q, a: Q.a, done: false, res: null, pick: -1});
+    if (!deck.length) deck = shuffle(PATTERNS[diff].slice());
+    placePattern(h, deck.pop());
+  });
+  items.sort((a, b) => a.t - b.t);
+  endTime = items[items.length - 1].t + 2 * BAR;
+}
+
+/* ---------- 오디오 (Web Audio API 비트 + 컷인/피버 효과음) ---------- */
+function initAudio() {
+  if (ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function env(g, time, vol, dur) { g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(.0001, time + dur); }
+function tone(f, time, dur, type, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; env(g, time, vol, dur);
+  o.connect(g); g.connect(master); o.start(time); o.stop(time + dur + .02);
+}
+function kick(time, vol = .9) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(150, time); o.frequency.exponentialRampToValueAtTime(40, time + .15);
+  env(g, time, vol, .22); o.connect(g); g.connect(master); o.start(time); o.stop(time + .25);
+}
+function noise(time, dur, vol, hp) {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; env(g, time, vol, dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(time); s.stop(time + dur + .02);
+}
+function playStep(st, time) {
+  const inBar = st % 16, bar = Math.floor(st / 16), ch = song.chords[bar % 4];
+  const outro = time - t0 > endTime - BAR, mel = bar >= 2 && !outro;
+  const snare = inBar === 4 || inBar === 12;
+  if (song.style === 'chill') {
+    if (inBar === 0 || inBar === 8 || inBar === 10) kick(time, .7);
+    if (snare) noise(time, .18, .22, 900);
+    if (inBar % 2 === 0) noise(time, .03, .06, 8000);
+    if ([0, 3, 8, 11].includes(inBar)) tone(ch[0] / 2, time, .35, 'triangle', .14);
+    if (mel && inBar % 2 === 0) tone(ch[[0, 2, 1, 2][(inBar / 2) % 4]] * 2, time, .3, 'sine', .07);
+    if (inBar === 0 && bar >= 1) ch.forEach(f => tone(f, time, BAR, 'sine', .04));
+  } else if (song.style === 'space') {
+    if (inBar % 4 === 0) kick(time, .8);
+    if (snare) { noise(time, .12, .3, 1800); noise(time + .02, .1, .15, 1200); }
+    if (inBar % 4 === 2) noise(time, .05, .12, 9000);
+    if (inBar % 4 === 0 || inBar === 14) tone(ch[0] / 2, time, .25, 'sawtooth', .06);
+    if (mel) tone(ch[[0, 1, 2, 1, 2, 0, 1, 2][inBar % 8]] * (inBar % 8 < 4 ? 2 : 4), time, .1, 'sine', .05);
+    if (inBar === 0 && bar >= 1) ch.forEach(f => { tone(f, time, BAR, 'sine', .03); tone(f * 1.005, time, BAR, 'sine', .02); });
+  } else if (song.style === 'funk') {
+    if ([0, 6, 10].includes(inBar)) kick(time, .85);
+    if (snare) noise(time, .12, .32, 1600);
+    noise(time, .025, inBar % 2 ? .1 : .05, 8000);
+    if ([0, 3, 6, 8, 10, 14].includes(inBar)) tone(ch[0] / (inBar % 6 === 3 ? 1 : 2), time, .12, 'square', .07);
+    if (mel && (inBar === 6 || inBar === 14 || inBar === 2)) ch.forEach(f => tone(f * 2, time, .09, 'sawtooth', .03));
+    if (inBar === 0 && bar >= 1) ch.forEach(f => tone(f, time, BAR * .5, 'sine', .03));
+  } else if (song.style === 'rock') {
+    if ([0, 8, 10].includes(inBar)) kick(time, 1);
+    if (snare) { noise(time, .2, .42, 1200); }
+    if (inBar % 2 === 0) noise(time, .05, .1, 6000);
+    if (inBar % 2 === 0) tone(ch[0] / 2, time, .2, 'sawtooth', .08);
+    if (mel && (inBar === 0 || inBar === 8)) { tone(ch[0], time, BAR * .45, 'sawtooth', .05); tone(ch[0] * 1.5, time, BAR * .45, 'sawtooth', .04); }
+    if (mel && inBar % 4 === 2) tone(ch[2] * 2, time, .12, 'triangle', .04);
+  } else {
+    if (inBar % 4 === 0) kick(time, .9);
+    if (snare) noise(time, .14, .35, 1500);
+    if (inBar % 2 === 0) noise(time, .04, inBar % 4 === 2 ? .16 : .08, 7000);
+    if (inBar % 2 === 0) tone(ch[0] / 2, time, .18, 'sawtooth', .07);
+    if (mel) tone(ch[[0, 1, 2, 1][inBar % 4]] * 2, time, .12, 'triangle', .06);
+    if (inBar === 0 && bar >= 1) ch.forEach(f => tone(f, time, BAR * .9, 'sine', .035));
+  }
+}
+function scheduler() {
+  const S = BEAT / 4;
+  while (t0 + schedStep * S < ac.currentTime + .15) {
+    const time = t0 + schedStep * S;
+    if (time - t0 < endTime) playStep(schedStep, time);
+    schedStep++;
+  }
+}
+function sfx(ok) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (ok) { tone(880, t, .12, 'square', .05); tone(1320, t + .06, .15, 'square', .04); }
+  else tone(160, t, .2, 'square', .06);
+}
+function tapSfx(big) { if (ac) noise(ac.currentTime, .05, big ? .3 : .18, big ? 2000 : 3500); }
+function cutinSfx() {
+  if (!ac) return;
+  const t = ac.currentTime;
+  [587.33, 880, 1174.66].forEach((f, i) => tone(f, t + i * .045, .2, 'triangle', .07));
+}
+function feverSfx() {
+  if (!ac) return;
+  const t = ac.currentTime;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, t + i * .05, .32, 'triangle', .08));
+}
+
+/* ---------- 시간 ---------- */
+function now() {
+  const lat = (ac.outputLatency || ac.baseLatency || 0);
+  return ac.currentTime - t0 - lat - offsetMs / 1000;
+}
+
+/* ---------- 게임 흐름 ---------- */
+function startGame() {
+  initAudio(); ac.resume();
+  activeChar = resolveChar(song);
+  try {
+    localStorage.setItem('sb_cls', $('inCls').value.trim());
+    localStorage.setItem('sb_name', $('inName').value.trim());
+    localStorage.setItem('sb_offset', offsetMs);
+  } catch (e) {}
+  buildChart();
+  score = combo = maxCombo = nPerfect = correct = correctStreak = 0; wrongList = [];
+  judgeFx = answerFx = cutin = null;
+  fever = 0; feverActive = false; feverEndAt = 0;
+  particles.length = 0; rings.length = 0;
+  const openLine = activeChar.start(song);
+  setStageMood('happy', 2400, openLine, activeChar.color);
+  triggerCutin(`🎤 ${activeChar.en} LIVE START!`, openLine, activeChar, activeChar.color, false);
+  laneDown.fill(0); ptrLane.clear();
+  $('title').classList.add('hidden'); $('result').classList.add('hidden');
+  $('quit').classList.remove('hidden'); $('fxToggleHud').classList.remove('hidden');
+  t0 = ac.currentTime + .8; schedStep = 0;
+  clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
+  running = true;
+}
+function stopAudio() { clearInterval(schedTimer); schedTimer = null; }
+function finish() {
+  running = false; stopAudio();
+  $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden');
+  const rows = items.filter(i => i.type === 'row').length;
+  const taps = items.filter(i => i.type === 'note').length;
+  const holds = items.filter(i => i.type === 'hold').length;
+  const maxScore = rows * 1000 + taps * 100 + holds * 200;
+  const pct = score / maxScore;
+  const rank = correct === rows && pct >= .9 ? 'S' : pct >= .75 ? 'A' : pct >= .55 ? 'B' : 'C';
+  const rc = {S: '#ffd166', A: '#4fd1ff', B: '#a78bfa', C: '#9aa0d0'}[rank];
+  document.documentElement.style.setProperty('--char', activeChar.color);
+  setCharImg($('resCharImg'), activeChar, activeChar.stageSrc);
+  $('resRank').textContent = rank; $('resRank').style.color = rc;
+  $('resQuote').innerHTML = `<b>${esc(activeChar.name)}:</b> ${esc(activeChar.rank[rank])}`;
+  $('resScore').textContent = score.toLocaleString();
+  $('resCorrect').textContent = correct + '/' + rows;
+  $('resCombo').textContent = maxCombo;
+  $('resPerfect').textContent = nPerfect;
+  const who = [$('inCls').value.trim(), $('inName').value.trim()].filter(Boolean).join(' ');
+  $('resWho').textContent = (who || '플레이어') + ' · ' + song.title + ' · ' + activeChar.name + ' · ' + (diff === 'hard' ? '어려움' : '보통');
+  $('resSong').textContent = song.title + ' (' + (diff === 'hard' ? '어려움' : '보통') + ')';
+  $('resBoard').style.setProperty('--c', song.color);
+  $('resReview').innerHTML = wrongList.length
+    ? '<h3>📘 다시 볼 문제</h3><ul>' + wrongList.map(w => `<li>${esc(w.q)}<br>→ 정답: <em>${esc(w.a)}</em>${w.pick ? ` <span class="muted">(내 답: ${esc(w.pick)})</span>` : ''}</li>`).join('') + '</ul>'
+    : '<h3>🎉 전부 정답! 완벽해요.</h3>';
+  $('result').classList.remove('hidden');
+  saveBest(rank);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+/* ---------- 판정 ---------- */
+function grade(dt) { dt = Math.abs(dt); return dt <= WIN.perfect ? 'PERFECT' : dt <= WIN.great ? 'GREAT' : dt <= WIN.good ? 'GOOD' : null; }
+const PTS = {PERFECT: 1, GREAT: .7, GOOD: .4};
+function press(lane) {
+  if (!running) return;
+  laneFlash[lane] = performance.now();
+  const n = now();
+  let best = null, bestDt = 1e9;
+  for (const it of items) {
+    if (it.done || (it.type === 'hold' && it.head)) continue;
+    if (it.t - n > WIN.good) break;
+    const dt = Math.abs(it.t - n);
+    if (dt > WIN.good) continue;
+    if (it.type !== 'row' && it.lane !== lane) continue;
+    if (dt < bestDt) { best = it; bestDt = dt; }
+  }
+  if (!best) return;
+  const g = grade(best.t - n);
+  if (best.type === 'note') {
+    best.done = true; score += Math.round(100 * PTS[g]);
+    hit(g, lane, false); tapSfx(best.pair);
+  } else if (best.type === 'hold') {
+    best.head = true; best.holding = true; score += Math.round(100 * PTS[g]);
+    hit(g, lane, false); tapSfx(true);
+  } else {
+    best.done = true; best.pick = lane;
+    if (lane === best.ans) {
+      best.res = 'ok'; correct++; correctStreak++;
+      score += Math.round(1000 * PTS[g]);
+      hit(g, lane, true); sfx(true);
+      answerFx = {row: best, ok: true, at: performance.now()};
+      const q = pickOne(activeChar.ok);
+      if (!isFeverMode()) setStageMood('happy', 1800, q, '#4ade80');
+      else { stageCharFx.quote = q; stageCharFx.quoteUntil = performance.now() + 2100; stageCharFx.flareAt = performance.now(); stageCharFx.flareColor = '#4ade80'; }
+      addFever(22);
+      if ([2, 4, 6, 9, 12].includes(correctStreak)) {
+        if (!cutin || performance.now() - cutin.at > cutin.dur - 300) {
+          triggerCutin(`🔬 ${correctStreak}연속 정답!`, `「${best.a}」 ${pickOne(activeChar.ok)}`, activeChar, activeChar.color, false);
+        }
+      }
+    } else {
+      best.res = 'ng'; correctStreak = 0;
+      miss('오답'); sfx(false);
+      wrongList.push({q: best.q, a: best.a, pick: best.opts[lane]});
+      answerFx = {row: best, ok: false, at: performance.now()};
+    }
+  }
+}
+function release(lane) {
+  if (!running) return;
+  const n = now();
+  for (const it of items) {
+    if (it.type !== 'hold' || !it.holding || it.lane !== lane) continue;
+    it.holding = false; it.done = true;
+    const g = grade(it.end - n);
+    if (g) { score += Math.round(100 * PTS[g]); hit(g, lane, false); }
+    else miss('끊김');
+  }
+}
+function hit(g, lane, isQuizOk) {
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  if (g === 'PERFECT') nPerfect++;
+  judgeFx = {txt: g, at: performance.now()};
+  stageCharFx.hitPulse = 1;
+  spawnHitFx(lane, g, isQuizOk);
+  addFever(g === 'PERFECT' ? 6 : g === 'GREAT' ? 4 : 2);
+  if ([5, 10, 20, 35, 50, 75, 100].includes(combo)) {
+    const q = `${combo} COMBO! ${pickOne(activeChar.combo)}`;
+    if (!isFeverMode()) setStageMood('happy', 1900, q, activeChar.color);
+    if (!cutin || performance.now() - cutin.at > cutin.dur - 200) {
+      // 20·50 콤보에서는 동료 멤버가 응원 컷인으로 깜짝 등장!
+      const cheerChar = (combo === 20 || combo === 50)
+        ? CHARACTERS[(CHARACTERS.indexOf(activeChar) + (combo === 20 ? 1 : 2)) % CHARACTERS.length]
+        : activeChar;
+      const cheerTitle = cheerChar === activeChar
+        ? `⚡ ${combo} COMBO SKILL`
+        : `🤝 ${cheerChar.en} 응원 컷인!`;
+      const cheerSub = cheerChar === activeChar ? q : `${combo} 콤보! ${pickOne(cheerChar.combo)}`;
+      triggerCutin(cheerTitle, cheerSub, cheerChar, cheerChar.color, false);
+    }
+  }
+}
+function miss(txt) {
+  combo = 0; correctStreak = 0;
+  judgeFx = {txt, at: performance.now()};
+  if (!isFeverMode()) {
+    fever = Math.max(0, fever - 7);
+    setStageMood('oops', 1400, pickOne(activeChar.ng));
+  }
+}
+function checkMisses(n) {
+  for (const it of items) {
+    if (it.done) continue;
+    if (it.type === 'hold' && it.head) {
+      if (it.holding && n >= it.end) { it.holding = false; it.done = true; score += 100; hit('PERFECT', it.lane, false); }
+      continue;
+    }
+    if (n - it.t > WIN.good) {
+      it.done = true;
+      if (it.type === 'row') {
+        it.res = 'ng'; wrongList.push({q: it.q, a: it.a, pick: null});
+        answerFx = {row: it, ok: false, at: performance.now()}; miss('MISS');
+      } else miss('MISS');
+    } else if (it.t > n) break;
+  }
+}
+
+/* ---------- 입력 ---------- */
+const laneDown = [0, 0, 0, 0];
+const ptrLane = new Map();
+function down(l) { laneDown[l]++; press(l); }
+function up(l) { laneDown[l] = Math.max(0, laneDown[l] - 1); if (!laneDown[l]) release(l); }
+addEventListener('keydown', e => {
+  if (KEYS[e.code] === undefined || !running) return;
+  e.preventDefault(); if (e.repeat) return;
+  down(KEYS[e.code]);
+});
+addEventListener('keyup', e => { if (KEYS[e.code] !== undefined) up(KEYS[e.code]); });
+cv.addEventListener('pointerdown', e => {
+  if (!running) return;
+  e.preventDefault();
+  const L = layout(); const lane = Math.floor((e.clientX - L.x0) / L.lw);
+  if (lane < 0 || lane > 3) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrLane.set(e.pointerId, lane); down(lane);
+});
+const ptrEnd = e => { if (ptrLane.has(e.pointerId)) { const l = ptrLane.get(e.pointerId); ptrLane.delete(e.pointerId); up(l); } };
+addEventListener('pointerup', ptrEnd);
+addEventListener('pointercancel', ptrEnd);
+addEventListener('blur', () => { ptrLane.clear(); for (let l = 0; l < 4; l++) if (laneDown[l]) { laneDown[l] = 0; release(l); } });
+
+/* ---------- 그리기 헬퍼 ---------- */
+function layout() {
+  const maxLaneW = W >= 1040 ? 540 : 600;
+  const lw = Math.min(W * .96, maxLaneW) / 4;
+  return {lw, x0: (W - lw * 4) / 2, top: Math.max(122, H * .22), hitY: H * .82};
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function wrap(text, maxW, font) {
+  cx.font = font; const out = []; let line = '';
+  for (const ch of text) {
+    if (cx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch.trim() ? ch : ''; }
+    else line += ch;
+  }
+  if (line) out.push(line); return out;
+}
+
+/* ---------- 콘서트 배경 ---------- */
+function drawStageBg(tSec, pulse, isFev) {
+  const themeCol = activeChar.color;
+  const bg = cx.createRadialGradient(W / 2, 0, 0, W / 2, H * .4, H * 1.1);
+  bg.addColorStop(0, isFev ? '#3b1566' : (themeCol + '36'));
+  bg.addColorStop(0.55, isFev ? '#141948' : '#0f1333');
+  bg.addColorStop(1, '#080a19');
+  cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+
+  if (fxMode !== 'full') return;
+
+  cx.save();
+  cx.globalCompositeOperation = 'lighter';
+  const beams = isFev ? 6 : 4;
+  for (let i = 0; i < beams; i++) {
+    const baseX = W * ((i + 0.5) / beams);
+    const sway = Math.sin(tSec * (isFev ? 1.5 : 0.75) + i * 1.7) * 0.34;
+    const beamCol = isFev
+      ? ['#4fd1ff', '#ff5fa2', '#ffd166', '#c084fc', '#4ade80', '#93c5fd'][i % 6]
+      : (i % 2 === 0 ? themeCol : activeChar.accent2);
+    cx.save();
+    cx.translate(baseX, -20);
+    cx.rotate(sway);
+    const g = cx.createLinearGradient(0, 0, 0, H * 1.1);
+    const alpha = isFev ? (0.16 + pulse * 0.1) : (0.075 + pulse * 0.055);
+    g.addColorStop(0, beamCol + Math.round(alpha * 255).toString(16).padStart(2, '0'));
+    g.addColorStop(1, beamCol + '00');
+    cx.fillStyle = g;
+    cx.beginPath();
+    cx.moveTo(-26, 0); cx.lineTo(26, 0);
+    cx.lineTo(135, H * 1.15); cx.lineTo(-135, H * 1.15);
+    cx.closePath(); cx.fill();
+    cx.restore();
+  }
+
+  // 하단 이퀄라이저 스펙트럼 웨이브
+  const bars = 28, bw = W / bars;
+  for (let i = 0; i < bars; i++) {
+    const wave = Math.abs(Math.sin(tSec * 4.2 + i * 0.52)) * 0.65 + pulse * 0.55;
+    const bh = 22 + wave * (isFev ? 95 : 54);
+    const col = isFev ? LANE_COLORS[i % 4] : themeCol;
+    cx.fillStyle = col + (isFev ? '2c' : '1a');
+    cx.fillRect(i * bw + 3, H - bh, bw - 6, bh);
+  }
+  cx.restore();
+
+  // 떠오르는 프리즘 별·음표·보케 파티클
+  for (const s of bgStars) {
+    const sy = ((s.y - tSec * s.sp * (isFev ? 2.1 : 1)) % 1 + 1) % 1;
+    const sx = s.x * W + Math.sin(tSec * 0.9 + s.ph) * 14;
+    const py = sy * H;
+    const a = (0.22 + 0.32 * Math.abs(Math.sin(tSec * 2 + s.ph))) * (isFev ? 1.5 : 1);
+    cx.save();
+    cx.globalAlpha = Math.min(0.85, a);
+    cx.fillStyle = isFev ? LANE_COLORS[Math.floor(s.ph * 4) % 4] : (s.kind === 'note' ? activeChar.accent2 : themeCol);
+    if (s.kind === 'star') {
+      drawStarShape(cx, sx, py, s.r * 2.2, s.r * 0.75, 4, tSec + s.ph);
+      cx.fill();
+    } else if (s.kind === 'note') {
+      cx.font = `700 ${Math.round(10 + s.r * 3)}px sans-serif`;
+      cx.fillText('♪', sx, py);
+    } else {
+      cx.beginPath(); cx.arc(sx, py, s.r, 0, Math.PI * 2); cx.fill();
+    }
+    cx.restore();
+  }
+}
+
+/* ---------- 4인 SCIENCE 스테이지 캐릭터 카드 & 유닛 패널 ---------- */
+function drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs) {
+  if (fxMode !== 'full') return;
+  const leftSpace = L.x0;
+  const rightX = L.x0 + L.lw * 4;
+  const rightSpace = W - rightX;
+  const im = charImgs[activeChar.id]?.stage;
+  const imgReady = im && im.complete && im.naturalWidth > 0;
+
+  const isOops = nowMs < stageCharFx.moodUntil && stageCharFx.mood === 'oops';
+  const isHappy = nowMs < stageCharFx.moodUntil && stageCharFx.mood === 'happy';
+  const bounceY = -Math.pow(pulse, 2) * (isFev ? 10 : 5.5) - stageCharFx.hitPulse * 5;
+  const shakeX = nowMs < stageCharFx.shakeUntil ? Math.sin(nowMs * 0.08) * 5 : 0;
+  const swayRot = Math.sin(tSec * (isFev ? 2.8 : 1.6)) * (isFev ? 0.022 : 0.011);
+
+  if (rightSpace >= 175) {
+    // 넓은 화면: 오른쪽 스테이지에 캐릭터 라이브 홀로그램 카드 배치!
+    const cardW = Math.min(286, rightSpace - 36);
+    const cardH = Math.min(cardW * 1.41, H * 0.56);
+    const stageCx = rightX + rightSpace * 0.50 + shakeX;
+    const cardX = stageCx - cardW / 2;
+    const cardY = Math.max(H * 0.30, H * 0.64 - cardH / 2) + bounceY;
+
+    // 스포트라이트 바닥 오라
+    cx.save();
+    const flG = cx.createRadialGradient(stageCx, cardY + cardH + 14, 12, stageCx, cardY + cardH + 14, cardW * 0.62);
+    flG.addColorStop(0, (isFev ? '#ffd166' : activeChar.color) + '66');
+    flG.addColorStop(1, '#0b0d1f00');
+    cx.fillStyle = flG;
+    cx.beginPath(); cx.ellipse(stageCx, cardY + cardH + 14, cardW * 0.62, 22, 0, 0, Math.PI * 2); cx.fill();
+    cx.restore();
+
+    // 홀로그램 포트레이트 카드
+    cx.save();
+    cx.translate(stageCx, cardY + cardH / 2);
+    cx.rotate(swayRot);
+
+    // 외곽 글로우
+    cx.shadowColor = isFev ? '#ffd166' : (isOops ? '#f87171' : activeChar.color);
+    cx.shadowBlur = isFev ? 28 : (16 + pulse * 10);
+
+    rr(-cardW / 2, -cardH / 2, cardW, cardH, 20);
+    cx.fillStyle = '#0e1233';
+    cx.fill();
+    cx.shadowBlur = 0;
+
+    // 이미지 클리핑 + 미세 비트 호흡 줌
+    cx.save();
+    rr(-cardW / 2, -cardH / 2, cardW, cardH, 20);
+    cx.clip();
+
+    if (imgReady) {
+      const z = 1.02 + pulse * (isFev ? 0.032 : 0.016) + stageCharFx.hitPulse * 0.018;
+      const dw = cardW * z, dh = cardH * z;
+      cx.drawImage(im, -dw / 2, -dh / 2 - 4, dw, dh);
+    }
+
+    // 오답 시 살짝 어두워지는 리액션 / 정답·피버 시 빛 스윕 플레어
+    if (isOops) {
+      cx.fillStyle = 'rgba(20, 22, 58, 0.28)';
+      cx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    }
+    const flareAge = nowMs - stageCharFx.flareAt;
+    if (flareAge < 550) {
+      const fp = flareAge / 550;
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      cx.globalAlpha = (1 - fp) * 0.45;
+      const sx = -cardW + fp * cardW * 2.4;
+      const sg = cx.createLinearGradient(sx - 50, -cardH / 2, sx + 50, cardH / 2);
+      sg.addColorStop(0, stageCharFx.flareColor + '00');
+      sg.addColorStop(0.5, '#ffffff');
+      sg.addColorStop(1, stageCharFx.flareColor + '00');
+      cx.fillStyle = sg;
+      cx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+      cx.restore();
+    }
+
+    // 하단 그라데이션 네임플레이트 (원본 컨셉 쇼케이스 감성 그대로!)
+    const ng = cx.createLinearGradient(0, cardH / 2 - 64, 0, cardH / 2);
+    ng.addColorStop(0, 'rgba(10, 13, 34, 0)');
+    ng.addColorStop(0.5, 'rgba(10, 13, 34, 0.78)');
+    ng.addColorStop(1, 'rgba(10, 13, 34, 0.94)');
+    cx.fillStyle = ng;
+    cx.fillRect(-cardW / 2, cardH / 2 - 64, cardW, 64);
+
+    // 네임플레이트 왼쪽 컬러 바 + 이름
+    cx.fillStyle = isFev ? '#ffd166' : activeChar.color;
+    cx.fillRect(-cardW / 2 + 14, cardH / 2 - 42, 4, 28);
+    cx.textAlign = 'left'; cx.textBaseline = 'top';
+    cx.fillStyle = '#ffffff'; cx.font = '900 15px sans-serif';
+    cx.fillText(`${activeChar.en} (${activeChar.name})`, -cardW / 2 + 25, cardH / 2 - 43);
+    cx.fillStyle = isFev ? '#ffd166' : activeChar.color; cx.font = '800 10.5px sans-serif';
+    cx.fillText(activeChar.role, -cardW / 2 + 25, cardH / 2 - 23);
+    cx.restore();
+
+    // 홀로그램 테두리 (피버 시 무지개!)
+    rr(-cardW / 2, -cardH / 2, cardW, cardH, 20);
+    cx.strokeStyle = isFev
+      ? `hsl(${(tSec * 160) % 360}, 95%, 68%)`
+      : (isHappy ? '#4ade80' : activeChar.color);
+    cx.lineWidth = isFev ? 3.2 : 2.2;
+    cx.stroke();
+
+    // 피버/정답 반짝이 별 오라
+    if (isFev || isHappy) {
+      for (let i = 0; i < 6; i++) {
+        const a = tSec * 1.6 + i * 1.05;
+        const sx = Math.cos(a) * (cardW * 0.56);
+        const sy = Math.sin(a * 1.2) * (cardH * 0.46);
+        cx.fillStyle = i % 2 ? '#ffd166' : activeChar.color;
+        drawStarShape(cx, sx, sy, 6 + pulse * 4, 2, 4, a); cx.fill();
+      }
+    }
+    cx.restore();
+
+    // 캐릭터 실시간 응원 말풍선 (카드 위)
+    if (stageCharFx.quote && nowMs < stageCharFx.quoteUntil) {
+      const rem = stageCharFx.quoteUntil - nowMs;
+      const al = Math.min(1, rem / 350);
+      const bw = Math.min(rightSpace - 18, 296);
+      const lines = wrap(stageCharFx.quote, bw - 22, '700 13px sans-serif').slice(0, 2);
+      const bh = 22 + lines.length * 18;
+      const bx = stageCx - bw / 2;
+      const by = Math.max(152, cardY - bh - 14);
+      cx.save();
+      cx.globalAlpha = al;
+      cx.fillStyle = '#121638ee';
+      rr(bx, by, bw, bh, 14); cx.fill();
+      cx.strokeStyle = isFev ? '#ffd166' : activeChar.color;
+      cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = '#121638ee';
+      cx.beginPath();
+      cx.moveTo(stageCx - 7, by + bh - 1); cx.lineTo(stageCx + 7, by + bh - 1); cx.lineTo(stageCx, by + bh + 9);
+      cx.closePath(); cx.fill();
+      cx.fillStyle = '#f2f7ff';
+      cx.font = '700 13px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      lines.forEach((ln, k) => cx.fillText(ln, stageCx, by + 18 + k * 18));
+      cx.restore();
+    }
+
+    // 왼쪽 스테이지 패널: 곡 정보 + FEVER VOLTAGE + 4인 SCIENCE 유닛 응원 바!
+    if (leftSpace >= 175) {
+      const pw = Math.min(leftSpace - 28, 232);
+      const px = (leftSpace - pw) / 2;
+      const py = H * 0.24;
+      const ph = 286;
+      cx.save();
+      cx.fillStyle = '#111535d4';
+      rr(px, py, pw, ph, 16); cx.fill();
+      cx.strokeStyle = isFev ? '#ffd166bb' : activeChar.color + '66';
+      cx.lineWidth = 1.8; cx.stroke();
+
+      cx.textAlign = 'left'; cx.textBaseline = 'top';
+      cx.fillStyle = song.color; cx.font = '800 11px sans-serif';
+      cx.fillText('NOW PLAYING · ' + song.unit, px + 14, py + 14);
+      cx.fillStyle = '#fff'; cx.font = '900 18px sans-serif';
+      cx.fillText(song.title, px + 14, py + 31);
+      cx.fillStyle = '#9aa0d0'; cx.font = '700 12px sans-serif';
+      cx.fillText(`${BPM} BPM · ${diff === 'hard' ? 'HARD' : 'NORMAL'}`, px + 14, py + 55);
+
+      // FEVER VOLTAGE 게이지
+      const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / 10000) : fever / 100;
+      cx.fillStyle = isFev ? '#ffd166' : '#c8d0ff';
+      cx.font = '800 12px sans-serif';
+      cx.fillText(isFev ? '🌈 SCIENCE FEVER!!' : '⚡ VOLTAGE', px + 14, py + 84);
+      cx.textAlign = 'right';
+      cx.fillText(Math.round(fevPct * 100) + '%', px + pw - 14, py + 84);
+
+      cx.fillStyle = '#090c22';
+      rr(px + 14, py + 104, pw - 28, 13, 6.5); cx.fill();
+      const fg = cx.createLinearGradient(px + 14, 0, px + pw - 14, 0);
+      if (isFev) { fg.addColorStop(0, '#ffd166'); fg.addColorStop(0.5, '#ff5fa2'); fg.addColorStop(1, '#4fd1ff'); }
+      else { fg.addColorStop(0, activeChar.color); fg.addColorStop(1, activeChar.accent2); }
+      cx.fillStyle = fg;
+      rr(px + 14, py + 104, Math.max(0, (pw - 28) * fevPct), 13, 6.5); cx.fill();
+
+      // 미니 라이브 통계
+      cx.textAlign = 'left';
+      cx.fillStyle = '#9aa0d0'; cx.font = '700 12px sans-serif';
+      cx.fillText('정답 문제', px + 14, py + 132);
+      cx.fillText('PERFECT', px + 14, py + 154);
+      cx.fillText('MAX COMBO', px + 14, py + 176);
+      cx.textAlign = 'right';
+      cx.fillStyle = '#4ade80'; cx.font = '800 13px sans-serif';
+      cx.fillText(`${correct} / ${song.questions.length}`, px + pw - 14, py + 132);
+      cx.fillStyle = '#ffd166';
+      cx.fillText(String(nPerfect), px + pw - 14, py + 154);
+      cx.fillStyle = '#4fd1ff';
+      cx.fillText(String(maxCombo), px + pw - 14, py + 176);
+
+      // 4인 SCIENCE UNIT 응원 아이콘 스트립!
+      cx.strokeStyle = '#2a2f5e'; cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(px + 14, py + 202); cx.lineTo(px + pw - 14, py + 202); cx.stroke();
+      cx.textAlign = 'left'; cx.fillStyle = isFev ? '#ffd166' : '#9aa0d0'; cx.font = '800 10.5px sans-serif';
+      cx.fillText(isFev ? '✨ ALL MEMBERS CHEERING!' : 'SCIENCE UNIT', px + 14, py + 210);
+
+      const gap = (pw - 28) / 4;
+      CHARACTERS.forEach((ch, idx) => {
+        const ic = charImgs[ch.id]?.icon;
+        const isMain = ch.id === activeChar.id;
+        const ix = px + 14 + gap * (idx + 0.5);
+        const hop = (isFev || isMain) ? -Math.abs(Math.sin(tSec * 4.5 + idx * 0.9)) * (isFev ? 5 : 2.5) : 0;
+        const iy = py + 250 + hop;
+        const r = isMain ? 20 : 17;
+        cx.save();
+        cx.globalAlpha = (isFev || isMain) ? 1 : 0.45;
+        if (ic && ic.complete && ic.naturalWidth > 0) {
+          cx.drawImage(ic, ix - r, iy - r, r * 2, r * 2);
+        }
+        cx.strokeStyle = isFev ? '#ffd166' : (isMain ? ch.color : '#525b96');
+        cx.lineWidth = isMain || isFev ? 2.4 : 1.4;
+        cx.beginPath(); cx.arc(ix, iy, r, 0, Math.PI * 2); cx.stroke();
+        cx.restore();
+      });
+
+      cx.restore();
+    }
+  } else {
+    // 좁은 화면(모바일/태블릿 세로): 레인 뒤 반투명 콘서트 MV 투영 (노트 시인성 보장!)
+    if (imgReady) {
+      cx.save();
+      cx.globalAlpha = isFev ? 0.42 : 0.26;
+      const bw = Math.min(W * 0.78, 380), bh = bw * 1.41;
+      const z = 1 + pulse * 0.025;
+      cx.drawImage(im, W / 2 - (bw * z) / 2, H * 0.50 - (bh * z) / 2 + bounceY, bw * z, bh * z);
+      cx.restore();
+    }
+    const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / 10000) : fever / 100;
+    const bw = 110, bx = W - bw - 14, by = 36;
+    cx.save();
+    cx.fillStyle = '#0e1130cc'; rr(bx, by, bw, 8, 4); cx.fill();
+    cx.fillStyle = isFev ? '#ffd166' : activeChar.color;
+    rr(bx, by, bw * fevPct, 8, 4); cx.fill();
+    cx.restore();
+  }
+}
+
+/* ---------- 스킬 / 피버 컷인 배너 (실제 캐릭터 클로즈업 일러스트!) ---------- */
+function drawCutinBanner(L, tSec, nowMs) {
+  if (!cutin || fxMode !== 'full') return;
+  const age = nowMs - cutin.at;
+  if (age > cutin.dur) { cutin = null; return; }
+  const enter = Math.min(1, age / 200);
+  const exit = age > cutin.dur - 320 ? Math.max(0, (cutin.dur - age) / 320) : 1;
+  const ease = 1 - Math.pow(1 - enter, 3);
+  const alpha = enter * exit;
+
+  const rightSpace = W - (L.x0 + L.lw * 4);
+  const wide = rightSpace >= 175;
+  const cChar = cutin.char || activeChar;
+  const cutIm = charImgs[cChar.id]?.cutin;
+
+  cx.save();
+
+  // 전체 화면 은은한 스피드라인 프리즘 리본
+  // 넓은 화면은 오른쪽 무대 영역에만, 문제 배너(위쪽) 아래에 띄워 문제를 가리지 않음
+  const rightX = L.x0 + L.lw * 4;
+  // 좁은 화면: 문제 배너와 레인 사이에 공간이 있으면 거기, 없으면 레인 윗부분
+  const bandY = wide ? Math.max(116, H * 0.15) : (L.top - 84 >= 110 ? L.top - 84 : L.top + 8);
+  const bandH = wide ? 92 : 76;
+  const bandX = wide ? rightX + 4 : 0, bandW = wide ? W - rightX - 4 : W;
+
+  cx.globalAlpha = alpha * (cutin.isFever ? 0.34 : 0.22);
+  const bg = cx.createLinearGradient(bandX, bandY, bandX + bandW, bandY);
+  bg.addColorStop(0, cutin.color + '00');
+  bg.addColorStop(0.25, cutin.color);
+  bg.addColorStop(0.75, cutin.isFever ? '#ff5fa2' : '#1e296b');
+  bg.addColorStop(1, '#ff5fa200');
+  cx.fillStyle = bg;
+  cx.fillRect(bandX, bandY, bandW, bandH);
+
+  cx.strokeStyle = '#ffffff';
+  cx.lineWidth = 1.6;
+  for (let i = 0; i < 9; i++) {
+    const ly = bandY + 8 + ((i * 17) % (bandH - 16));
+    const lx = bandX + ((nowMs * 1.4 + i * 210) % (bandW + 200)) - 200;
+    cx.beginPath(); cx.moveTo(Math.max(lx, bandX), ly); cx.lineTo(Math.max(lx + 110 + (i % 3) * 40, bandX), ly); cx.stroke();
+  }
+
+  // 메인 평행사변형 컷인 카드
+  const cardW = wide ? Math.min(358, rightSpace - 14) : Math.min(W - 24, 344);
+  const cardH = wide ? 94 : 78;
+  const targetX = wide ? (W - cardW - 10) : ((W - cardW) / 2);
+  const slideX = targetX + (1 - ease) * 140;
+  const cardY = bandY;
+
+  cx.globalAlpha = alpha * (wide ? 0.98 : 0.90);
+  cx.save();
+  cx.beginPath();
+  cx.moveTo(slideX + 18, cardY);
+  cx.lineTo(slideX + cardW, cardY);
+  cx.lineTo(slideX + cardW - 18, cardY + cardH);
+  cx.lineTo(slideX, cardY + cardH);
+  cx.closePath();
+  cx.save();
+  cx.clip();
+
+  const cg = cx.createLinearGradient(slideX, cardY, slideX + cardW, cardY + cardH);
+  cg.addColorStop(0, cutin.isFever ? '#3b1066' : '#141a46');
+  cg.addColorStop(0.55, cutin.isFever ? '#ff4fa3' : cutin.color);
+  cg.addColorStop(1, '#0e1438');
+  cx.fillStyle = cg;
+  cx.fillRect(slideX, cardY, cardW, cardH);
+
+  // 클로즈업 캐릭터 일러스트!
+  if (cutIm && cutIm.complete && cutIm.naturalWidth > 0) {
+    const portW = wide ? 132 : 108;
+    const portH = portW * (cutIm.naturalHeight / cutIm.naturalWidth);
+    cx.drawImage(cutIm, slideX + 2, cardY + (cardH - portH) / 2, portW, portH);
+  }
+
+  // 우측 텍스트 영역 다크 그라데이션 스크림 (완벽한 가독성)
+  const scrimStart = slideX + (wide ? 102 : 88);
+  const scrim = cx.createLinearGradient(scrimStart, cardY, scrimStart + 44, cardY);
+  scrim.addColorStop(0, 'rgba(11, 14, 40, 0)');
+  scrim.addColorStop(1, 'rgba(11, 14, 40, 0.86)');
+  cx.fillStyle = scrim;
+  cx.fillRect(scrimStart, cardY, cardW - (scrimStart - slideX), cardH);
+
+  // 대각 스피드 광선
+  cx.fillStyle = 'rgba(255,255,255,0.12)';
+  for (let i = 0; i < 4; i++) {
+    const sx = slideX + ((nowMs * 0.28 + i * 90) % (cardW + 80)) - 40;
+    cx.fillRect(sx, cardY, 14, cardH);
+  }
+  cx.restore();
+
+  // 네온 외곽선
+  cx.strokeStyle = cutin.isFever ? '#ffd166' : '#ffffffdd';
+  cx.lineWidth = 2.6;
+  cx.stroke();
+
+  // 스킬 타이틀 & 대사 텍스트
+  const textX = slideX + (wide ? 136 : 114);
+  const textMaxW = cardW - (wide ? 154 : 130);
+  cx.save();
+  cx.shadowColor = 'rgba(8, 10, 28, 0.95)';
+  cx.shadowBlur = 6;
+  cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  cx.fillStyle = cutin.isFever ? '#fff7c2' : '#ffffff';
+  cx.font = `900 ${wide ? 15.5 : 14}px sans-serif`;
+  cx.fillText(cutin.title, textX, cardY + cardH * 0.32, textMaxW - 6);
+
+  cx.fillStyle = '#eef7ff';
+  cx.font = `700 ${wide ? 12.5 : 11.5}px sans-serif`;
+  const subLines = wrap(cutin.sub, textMaxW, `700 ${wide ? 12.5 : 11.5}px sans-serif`).slice(0, 2);
+  subLines.forEach((ln, k) => cx.fillText(ln, textX, cardY + cardH * 0.62 + k * 15));
+  cx.restore();
+
+  cx.restore();
+  cx.restore();
+}
+
+function drawParticlesAndRings(nowMs) {
+  if (fxMode !== 'full') return;
+  cx.save();
+  cx.globalCompositeOperation = 'lighter';
+
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i], age = nowMs - r.at;
+    if (age > r.dur) { rings.splice(i, 1); continue; }
+    const p = age / r.dur;
+    const rad = r.r + (r.maxR - r.r) * (1 - Math.pow(1 - p, 2));
+    cx.globalAlpha = (1 - p) * 0.8;
+    cx.strokeStyle = r.color;
+    cx.lineWidth = 3.5 * (1 - p) + 0.8;
+    cx.beginPath(); cx.arc(r.x, r.y, rad, 0, Math.PI * 2); cx.stroke();
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i], age = nowMs - pt.at;
+    if (age > pt.dur) { particles.splice(i, 1); continue; }
+    const dt = age / 1000, p = age / pt.dur;
+    const px = pt.x + pt.vx * dt;
+    const py = pt.y + pt.vy * dt + 260 * dt * dt;
+    const sz = pt.size * (1 - p * 0.65);
+    cx.globalAlpha = 1 - p;
+    cx.fillStyle = pt.color;
+    if (pt.kind === 'star') {
+      drawStarShape(cx, px, py, sz, sz * 0.36, 4, pt.rot + pt.vrot * dt);
+      cx.fill();
+    } else {
+      cx.save(); cx.translate(px, py); cx.rotate(pt.rot + pt.vrot * dt);
+      cx.fillRect(-sz * 0.6, -sz * 0.6, sz * 1.2, sz * 1.2);
+      cx.restore();
+    }
+  }
+  cx.restore();
+}
+
+function draw() {
+  requestAnimationFrame(draw);
+  const nowMs = performance.now();
+  const tSec = nowMs / 1000;
+
+  if (!running || !ac) {
+    cx.fillStyle = '#0b0d1f'; cx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  const n = now();
+  checkMisses(n);
+  if (n > endTime) { finish(); return; }
+
+  if (feverActive && nowMs >= feverEndAt) { feverActive = false; fever = 0; }
+  const isFev = isFeverMode();
+  stageCharFx.hitPulse = Math.max(0, stageCharFx.hitPulse - 0.08);
+
+  const L = layout(), travel = DIFF[diff].travel, span = L.hitY - L.top;
+  const beatP = ((n % BEAT) + BEAT) % BEAT / BEAT;
+  const pulse = 1 - beatP;
+
+  // ① 콘서트 스테이지 배경
+  drawStageBg(tSec, pulse, isFev);
+
+  // ② 좁은 화면 배경 캐릭터 투영 (레인 뒤)
+  const narrowMode = (W - (L.x0 + L.lw * 4)) < 175;
+  if (narrowMode) drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs);
+
+  // ③ 4레인 글래스 리듬 하이웨이
+  cx.save();
+  const laneOuterG = cx.createLinearGradient(0, L.top, 0, H);
+  laneOuterG.addColorStop(0, '#090d24aa');
+  laneOuterG.addColorStop(1, '#12183ee6');
+  cx.fillStyle = laneOuterG;
+  cx.fillRect(L.x0 - 4, L.top, L.lw * 4 + 8, H - L.top);
+
+  cx.strokeStyle = isFev ? `hsl(${(tSec * 140) % 360}, 95%, 68%)` : activeChar.color + '88';
+  cx.lineWidth = isFev ? 3.5 : 2;
+  cx.beginPath();
+  cx.moveTo(L.x0 - 3, L.top); cx.lineTo(L.x0 - 3, H);
+  cx.moveTo(L.x0 + L.lw * 4 + 3, L.top); cx.lineTo(L.x0 + L.lw * 4 + 3, H);
+  cx.stroke();
+
+  for (let i = 0; i < 4; i++) {
+    const x = L.x0 + i * L.lw;
+    const g = cx.createLinearGradient(0, L.top, 0, H);
+    g.addColorStop(0, '#11143018'); g.addColorStop(1, '#1a1f4acc');
+    cx.fillStyle = g; cx.fillRect(x + 2, L.top, L.lw - 4, H - L.top);
+
+    const fl = Math.max(laneDown[i] ? .52 : 0, 1 - (nowMs - laneFlash[i]) / 200);
+    if (fl > 0) {
+      const bgL = cx.createLinearGradient(0, L.hitY, 0, L.top);
+      bgL.addColorStop(0, LANE_COLORS[i] + Math.round(fl * 135).toString(16).padStart(2, '0'));
+      bgL.addColorStop(0.7, LANE_COLORS[i] + Math.round(fl * 45).toString(16).padStart(2, '0'));
+      bgL.addColorStop(1, LANE_COLORS[i] + '00');
+      cx.fillStyle = bgL; cx.fillRect(x + 2, L.top, L.lw - 4, H - L.top);
+    }
+  }
+  cx.restore();
+
+  // 판정선
+  cx.save();
+  cx.shadowColor = isFev ? '#ffd166' : activeChar.color;
+  cx.shadowBlur = 12 + pulse * 10;
+  cx.fillStyle = `rgba(255,255,255,${.65 + pulse * .35})`;
+  cx.fillRect(L.x0, L.hitY - 2.5, L.lw * 4, 5);
+  cx.restore();
+
+  cx.font = '800 14px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  ['D', 'F', 'J', 'K'].forEach((k, i) => {
+    const kx = L.x0 + (i + .5) * L.lw;
+    cx.fillStyle = laneDown[i] ? LANE_COLORS[i] : '#9aa0d0';
+    cx.fillText(k, kx, L.hitY + 24);
+    if (fxMode === 'full') {
+      cx.strokeStyle = LANE_COLORS[i] + (laneDown[i] ? 'ff' : '66');
+      cx.lineWidth = 1.6;
+      drawStarShape(cx, kx, L.hitY, laneDown[i] ? 9 : 6, 3, 4, 0);
+      cx.stroke();
+    }
+  });
+
+  // 노트 & 보기 행
+  const yOf = t => L.hitY - (t - n) / travel * span;
+  const vis = [];
+  for (const it of items) { if (yOf(it.t) < L.top - 80) break; vis.push(it); }
+  const cxL = l => L.x0 + (l + .5) * L.lw;
+
+  // ① 롱노트 몸통
+  for (const it of vis) {
+    if (it.type !== 'hold' || it.done) continue;
+    const yh = it.holding ? L.hitY : yOf(it.t), yt = Math.max(L.top - 10, yOf(it.end));
+    if (yt > H + 40) continue;
+    const x = L.x0 + it.lane * L.lw, c = LANE_COLORS[it.lane];
+    cx.fillStyle = c + (it.holding ? 'bb' : '66'); cx.fillRect(x + 18, yt, L.lw - 36, yh - yt);
+    cx.fillStyle = c; rr(x + 10, yt - 6, L.lw - 20, 12, 6); cx.fill();
+    if (it.holding) {
+      cx.fillStyle = '#fff'; cx.globalAlpha = .3 + .25 * pulse;
+      cx.fillRect(x + 2, L.hitY - 34, L.lw - 4, 34); cx.globalAlpha = 1;
+      spawnHoldSpark(it.lane);
+    }
+  }
+  // ② 동시 노트 연결선
+  const pairs = {};
+  for (const it of vis) {
+    if (!it.pair || it.done || (it.type === 'hold' && it.head)) continue;
+    (pairs[it.pair] = pairs[it.pair] || []).push(it);
+  }
+  cx.strokeStyle = '#ffd166'; cx.lineWidth = 4;
+  for (const k in pairs) {
+    const p = pairs[k]; if (p.length < 2) continue;
+    const y = yOf(p[0].t); if (y > H + 40) continue;
+    cx.beginPath(); cx.moveTo(cxL(p[0].lane), y); cx.lineTo(cxL(p[1].lane), y); cx.stroke();
+  }
+  // ③ 탭 노트 & 롱노트 머리
+  for (const it of vis) {
+    if (it.done || it.type === 'row' || (it.type === 'hold' && it.head)) continue;
+    const y = yOf(it.t); if (y > H + 40) continue;
+    const x = L.x0 + it.lane * L.lw;
+    cx.fillStyle = LANE_COLORS[it.lane]; rr(x + 8, y - 10, L.lw - 16, 20, 10); cx.fill();
+    cx.lineWidth = 3; cx.strokeStyle = it.pair ? '#ffd166' : '#ffffffdd'; cx.stroke();
+    cx.fillStyle = '#ffffff88'; rr(x + 18, y - 4, L.lw - 36, 4, 2); cx.fill();
+    if (it.type === 'hold') { cx.fillStyle = '#fff'; rr(x + L.lw / 2 - 12, y - 3, 24, 6, 3); cx.fill(); }
+  }
+  // ④ 정답 보기 행
+  for (const it of vis) {
+    if (it.type !== 'row') continue;
+    const y = yOf(it.t);
+    if (y > H + 60) continue;
+    if (it.done && nowMs - (answerFx && answerFx.row === it ? answerFx.at : 0) > 700) continue;
+    const hh = 58;
+    it.opts.forEach((o, i) => {
+      const x = L.x0 + i * L.lw;
+      let fill = '#1e2350ee', stroke = LANE_COLORS[i];
+      if (it.done) {
+        if (i === it.ans) { fill = '#14532d'; stroke = '#4ade80'; }
+        else if (i === it.pick) { fill = '#5b1a1a'; stroke = '#f87171'; }
+      }
+      cx.fillStyle = fill; rr(x + 4, y - hh / 2, L.lw - 8, hh, 10); cx.fill();
+      cx.lineWidth = 2.6; cx.strokeStyle = stroke; cx.stroke();
+      const fs = L.lw < 95 ? 13 : 16;
+      const lines = wrap(o, L.lw - 16, `800 ${fs}px sans-serif`).slice(0, 2);
+      cx.fillStyle = '#fff';
+      lines.forEach((ln, k) => cx.fillText(ln, x + L.lw / 2, y + (k - (lines.length - 1) / 2) * (fs + 3)));
+    });
+  }
+
+  // ④-b 타격 파티클 & 충격파 링
+  drawParticlesAndRings(nowMs);
+
+  // ⑤ 넓은 화면 사이드 패널 & 캐릭터 라이브 카드
+  if (!narrowMode) drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs);
+
+  // ⑥ 문제 배너
+  const next = items.find(it => it.type === 'row' && !it.done);
+  if (next && next.t - n < BAR * 1.5) {
+    const bw = Math.min(W - 20, 620), bx = (W - bw) / 2, by = 46;
+    const lines = wrap(next.q, bw - 32, '800 19px sans-serif').slice(0, 3);
+    const bh = 30 + lines.length * 25;
+    cx.fillStyle = '#141838f2'; rr(bx, by, bw, bh, 14); cx.fill();
+    cx.strokeStyle = isFev ? '#ffd166' : song.color; cx.lineWidth = 2.2; cx.stroke();
+    cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    lines.forEach((ln, k) => cx.fillText(ln, W / 2, by + 26 + k * 25));
+    const p = Math.max(0, Math.min(1, (next.t - n) / (BAR * 1.5)));
+    cx.fillStyle = '#ff5fa2'; cx.fillRect(bx + 10, by + bh - 6, (bw - 20) * p, 3.5);
+  }
+
+  // ⑦ 정답 피드백
+  if (answerFx) {
+    const age = nowMs - answerFx.at;
+    if (age < 1300) {
+      cx.globalAlpha = Math.min(1, (1300 - age) / 300);
+      cx.font = '800 18px sans-serif'; cx.textAlign = 'center';
+      cx.fillStyle = answerFx.ok ? '#4ade80' : '#f87171';
+      cx.fillText(answerFx.ok ? '정답! ' + answerFx.row.a : '정답은 「' + answerFx.row.a + '」', W / 2, L.hitY - 122);
+      cx.globalAlpha = 1;
+    }
+  }
+  // ⑧ 판정 / 콤보
+  if (judgeFx) {
+    const age = nowMs - judgeFx.at;
+    if (age < 500) {
+      const c = {PERFECT: '#ffd166', GREAT: '#4fd1ff', GOOD: '#a78bfa'}[judgeFx.txt] || '#f87171';
+      cx.save();
+      cx.font = `900 ${30 + (1 - age / 500) * 10}px sans-serif`;
+      cx.textAlign = 'center'; cx.fillStyle = c;
+      if (fxMode === 'full') { cx.shadowColor = c; cx.shadowBlur = 14; }
+      cx.fillText(judgeFx.txt, W / 2, L.hitY - 72);
+      cx.restore();
+    }
+  }
+  if (combo >= 3) {
+    cx.save();
+    cx.textAlign = 'center';
+    const cScale = 1 + stageCharFx.hitPulse * 0.12;
+    cx.translate(W / 2, (L.top + L.hitY) / 2);
+    cx.scale(cScale, cScale);
+    cx.font = '900 50px sans-serif';
+    cx.fillStyle = isFev ? 'rgba(255, 220, 120, 0.34)' : 'rgba(255, 255, 255, 0.24)';
+    cx.fillText(combo, 0, 0);
+    cx.font = '800 13px sans-serif';
+    cx.fillText(isFev ? 'FEVER COMBO' : 'COMBO', 0, 34);
+    cx.restore();
+  }
+
+  // ⑨ 스킬 / 피버 컷인 배너
+  drawCutinBanner(L, tSec, nowMs);
+
+  // ⑩ 순간 플래시
+  if (stageFlash.alpha > 0.005) {
+    cx.save();
+    cx.globalAlpha = stageFlash.alpha;
+    cx.fillStyle = stageFlash.color;
+    cx.fillRect(0, 0, W, H);
+    cx.restore();
+    stageFlash.alpha *= 0.9;
+  }
+
+  // 상단 HUD
+  cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.font = '900 21px sans-serif'; cx.fillStyle = '#fff';
+  cx.fillText(score.toLocaleString(), W - 14, 22);
+  cx.textAlign = 'center';
+  cx.fillStyle = '#2a2f5e'; cx.fillRect(0, 0, W, 3.5);
+  cx.fillStyle = isFev ? '#ffd166' : activeChar.color;
+  cx.fillRect(0, 0, W * Math.max(0, Math.min(1, n / endTime)), 3.5);
+}
+requestAnimationFrame(draw);
+
+/* ---------- TOP 3 기록 (Firestore, 없으면 이 기기) ---------- */
+let db = null, online = !!FIREBASE_CONFIG;
+function loadScript(src) { return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+async function getDB() {
+  if (db) return db;
+  const v = '10.12.2';
+  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+  firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); return db;
+}
+const boardId = (s, d) => s.id + '_' + d;
+const playerId = (c, n) => (c + '_' + n).replace(/[\/.#$\[\]\s]/g, '');
+const localGet = b => { try { return JSON.parse(localStorage.getItem('sb_best_' + b)) || {}; } catch (e) { return {}; } };
+const localSet = (b, m) => { try { localStorage.setItem('sb_best_' + b, JSON.stringify(m)); } catch (e) {} };
+async function fetchTop(s, d) {
+  const b = boardId(s, d);
+  if (online) {
+    try {
+      const snap = await (await getDB()).collection('scienceBeat').doc(b).collection('scores').orderBy('score', 'desc').limit(3).get();
+      return snap.docs.map(x => x.data());
+    } catch (e) { online = false; showMode(); }
+  }
+  return Object.values(localGet(b)).sort((x, y) => y.score - x.score).slice(0, 3);
+}
+async function putBest(s, d, rec) {
+  const b = boardId(s, d), id = playerId(rec.cls, rec.name);
+  if (online) {
+    try {
+      const ref = (await getDB()).collection('scienceBeat').doc(b).collection('scores').doc(id);
+      const old = await ref.get();
+      if (!old.exists || old.data().score < rec.score) { await ref.set(rec); return true; }
+      return false;
+    } catch (e) { online = false; showMode(); }
+  }
+  const m = localGet(b);
+  if (!m[id] || m[id].score < rec.score) { m[id] = rec; localSet(b, m); return true; }
+  return false;
+}
+function topHTML(list, meId) {
+  if (!list.length) return '<li class="empty">아직 기록이 없어요. 첫 1등에 도전!</li>';
+  return list.map((r, i) => `<li class="${playerId(r.cls, r.name) === meId ? 'me' : ''}"><span class="m m${i + 1}">${i + 1}</span><span class="nm">${esc(r.cls)} ${esc(r.name)}</span><span class="sc">${Number(r.score).toLocaleString()}</span></li>`).join('');
+}
+function showMode() { $('boardMode').textContent = online ? '· 온라인 TOP 3' : '· 이 기기 TOP 3'; }
+async function saveBest(rank) {
+  const cls = $('inCls').value.trim(), name = $('inName').value.trim();
+  const el = $('resSave'); $('resNew').classList.add('hidden');
+  let newBest = false;
+  if (!name) el.textContent = '이름을 입력하면 TOP 3에 기록돼요.';
+  else {
+    newBest = await putBest(song, diff, {cls, name, score, correct, maxCombo, rank, ts: Date.now()});
+    el.textContent = newBest ? '✅ 내 최고 기록을 갱신했어요.' : '내 최고 기록보다 낮아서 저장하지 않았어요.';
+  }
+  const top = await fetchTop(song, diff);
+  const me = name ? playerId(cls, name) : '';
+  $('resTop').innerHTML = topHTML(top, me);
+  if (newBest && top.some(r => playerId(r.cls, r.name) === me)) $('resNew').classList.remove('hidden');
+}
+function renderSongs() {
+  $('songList').innerHTML = SONGS.map((s, i) => {
+    const ch = CHAR_MAP[s.charId] || CHARACTERS[0];
+    return `<div class="song" data-i="${i}" style="--c:${s.color}">
+      <div class="song-head">
+        <img class="song-char-ico" src="${ch.iconSrc}" data-ch="${ch.id}" alt="${esc(ch.name)}" title="기본 캐릭터: ${esc(ch.name)}">
+        <div><b>${esc(s.title)}</b><span>${esc(s.unit)} · ${s.bpm} BPM · ${esc(ch.name)}</span></div>
+        <button class="play" data-i="${i}" aria-label="${esc(s.title)} 시작">▶</button>
+      </div>
+      <ol class="top3" id="top_${s.id}"><li class="empty">불러오는 중…</li></ol>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.play').forEach(b => b.onclick = () => { setSong(SONGS[+b.dataset.i]); startGame(); });
+  document.querySelectorAll('#songList .song').forEach(card => {
+    card.onmouseenter = () => {
+      const s = SONGS[+card.dataset.i];
+      const ch = resolveChar(s);
+      updateHeroPreview(ch, `<b>${esc(ch.name)}:</b> ${esc(ch.start(s))}`);
+    };
+  });
+  refreshTops();
+}
+let topSeq = 0;
+async function refreshTops() {
+  showMode();
+  const seq = ++topSeq, d = diff;
+  const me = playerId($('inCls').value.trim(), $('inName').value.trim());
+  const tops = await Promise.all(SONGS.map(s => fetchTop(s, d)));
+  if (seq !== topSeq) return;
+  SONGS.forEach((s, i) => { const el = $('top_' + s.id); if (el) el.innerHTML = topHTML(tops[i], me); });
+}
+
+/* ---------- UI ---------- */
+document.querySelectorAll('#diffSeg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#diffSeg button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); diff = b.dataset.d; refreshTops();
+});
+document.querySelectorAll('#fxSeg button').forEach(b => b.onclick = () => {
+  fxMode = b.dataset.fx;
+  try { localStorage.setItem('sb_fx', fxMode); } catch (e) {}
+  syncFxUI();
+});
+$('fxToggleHud').onclick = () => {
+  fxMode = fxMode === 'full' ? 'simple' : 'full';
+  try { localStorage.setItem('sb_fx', fxMode); } catch (e) {}
+  syncFxUI();
+};
+$('inOff').oninput = e => { offsetMs = +e.target.value; $('offVal').textContent = offsetMs; };
+$('inName').onchange = $('inCls').onchange = refreshTops;
+$('againBtn').onclick = startGame;
+$('homeBtn').onclick = () => { $('result').classList.add('hidden'); $('title').classList.remove('hidden'); refreshTops(); };
+$('quit').onclick = () => { running = false; stopAudio(); $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden'); $('title').classList.remove('hidden'); refreshTops(); };
+
+renderCharPicker();
+updateHeroPreview(selectedCharMode === 'auto' ? CHARACTERS[0] : CHAR_MAP[selectedCharMode]);
+renderSongs();
+</script>
+</body>
+</html>
