@@ -130,7 +130,7 @@ input[type=range]{width:100%;accent-color:var(--a)}
     <div class="help">
       문제를 읽고, 떨어지는 보기 중 <b>정답 칸</b>을 판정선에서 박자에 맞춰 누르세요.<br>
       리듬 노트: <b>짧게 탭</b> · <b>길게 누르기</b>(끝까지 누르고 떼기) · <b>노란 선 = 두 개 동시</b><br>
-      콤보와 정답을 이어가면 <b>캐릭터 스킬 컷인</b>과 4인 합동 <b>✨ SCIENCE FEVER</b>가 발동해요!<br>
+      정답과 콤보로 <b>⚡ VOLTAGE</b>를 100%까지 채우면 4인 합동 <b>✨ SCIENCE FEVER</b>가 10초간 발동해요!<br>
       조작: <span class="kbd">D</span> <span class="kbd">F</span> <span class="kbd">J</span> <span class="kbd">K</span> 또는 레인 터치
     </div>
   </div>
@@ -442,7 +442,7 @@ let score = 0, combo = 0, maxCombo = 0, nPerfect = 0, correct = 0, correctStreak
 let judgeFx = null, laneFlash = [0, 0, 0, 0], answerFx = null;
 
 /* ---------- 스테이지 · 캐릭터 리액션 · 피버 · 컷인 상태 ---------- */
-let fever = 0, feverActive = false, feverEndAt = 0;
+let fever = 0, feverActive = false, feverEndAt = 0, feverBannerAt = 0;
 let stageFlash = {alpha: 0, color: '#4fd1ff'};
 let cutin = null; // {title, sub, char, color, at, dur, isFever}
 let stageCharFx = {
@@ -591,24 +591,29 @@ function triggerCutin(title, sub, ch, color, isFever = false) {
   stageCharFx.flareColor = color;
   if (isFever) feverSfx(); else cutinSfx();
 }
+const FEVER_DUR = 12000;
 function addFever(amount) {
   if (isFeverMode()) return;
   fever = Math.max(0, Math.min(100, fever + amount));
   if (fever >= 100) {
     feverActive = true;
-    feverEndAt = performance.now() + 10000;
+    const tNow = performance.now();
+    feverEndAt = tNow + FEVER_DUR;
+    feverBannerAt = tNow;
     const q = pickOne(activeChar.fever);
-    setStageMood('fever', 10000, q, '#ffd166');
-    triggerCutin(`✨ ${activeChar.en} · FEVER!!`, q, activeChar, '#ffd166', true);
+    setStageMood('fever', FEVER_DUR, q, '#ffd166');
+    cutin = null;
+    stageFlash = {alpha: 0.44, color: '#ffd166'};
+    feverSfx();
     if (fxMode === 'full') {
-      for (let i = 0; i < 38; i++) {
+      for (let i = 0; i < 48; i++) {
         particles.push({
-          x: Math.random() * W, y: H * 0.72 + Math.random() * H * 0.2,
-          vx: (Math.random() - .5) * 180, vy: -240 - Math.random() * 280,
-          size: 5 + Math.random() * 6,
+          x: Math.random() * W, y: H * 0.68 + Math.random() * H * 0.25,
+          vx: (Math.random() - .5) * 220, vy: -260 - Math.random() * 320,
+          size: 5.5 + Math.random() * 6.5,
           color: ['#4fd1ff', '#ff5fa2', '#ffd166', '#c084fc', '#4ade80'][i % 5],
-          kind: 'star', at: performance.now(), dur: 900 + Math.random() * 500,
-          rot: Math.random() * 6.28, vrot: (Math.random() - .5) * 7
+          kind: 'star', at: tNow, dur: 950 + Math.random() * 550,
+          rot: Math.random() * 6.28, vrot: (Math.random() - .5) * 8
         });
       }
     }
@@ -751,7 +756,10 @@ function cutinSfx() {
 function feverSfx() {
   if (!ac) return;
   const t = ac.currentTime;
-  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, t + i * .05, .32, 'triangle', .08));
+  [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+    tone(f, t + i * .045, .36, 'triangle', .085);
+    tone(f * 2, t + i * .045, .24, 'sine', .03);
+  });
 }
 
 /* ---------- 시간 ---------- */
@@ -772,7 +780,7 @@ function startGame() {
   buildChart();
   score = combo = maxCombo = nPerfect = correct = correctStreak = 0; wrongList = [];
   judgeFx = answerFx = cutin = null;
-  fever = 0; feverActive = false; feverEndAt = 0;
+  fever = 0; feverActive = false; feverEndAt = 0; feverBannerAt = 0;
   particles.length = 0; rings.length = 0;
   const openLine = activeChar.start(song);
   setStageMood('happy', 2400, openLine, activeChar.color);
@@ -783,6 +791,7 @@ function startGame() {
   t0 = ac.currentTime + .8; schedStep = 0;
   clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
   running = true;
+  if (location.search.includes('fever=1')) setTimeout(() => { if (running) addFever(100); }, 750);
 }
 function stopAudio() { clearInterval(schedTimer); schedTimer = null; }
 function finish() {
@@ -849,7 +858,7 @@ function press(lane) {
       const q = pickOne(activeChar.ok);
       if (!isFeverMode()) setStageMood('happy', 1800, q, '#4ade80');
       else { stageCharFx.quote = q; stageCharFx.quoteUntil = performance.now() + 2100; stageCharFx.flareAt = performance.now(); stageCharFx.flareColor = '#4ade80'; }
-      addFever(22);
+      addFever(30);
       if ([2, 4, 6, 9, 12].includes(correctStreak)) {
         if (!cutin || performance.now() - cutin.at > cutin.dur - 300) {
           triggerCutin(`🔬 ${correctStreak}연속 정답!`, `「${best.a}」 ${pickOne(activeChar.ok)}`, activeChar, activeChar.color, false);
@@ -880,7 +889,7 @@ function hit(g, lane, isQuizOk) {
   judgeFx = {txt: g, at: performance.now()};
   stageCharFx.hitPulse = 1;
   spawnHitFx(lane, g, isQuizOk);
-  addFever(g === 'PERFECT' ? 6 : g === 'GREAT' ? 4 : 2);
+  addFever(g === 'PERFECT' ? 8 : g === 'GREAT' ? 6 : 4);
   if ([5, 10, 20, 35, 50, 75, 100].includes(combo)) {
     const q = `${combo} COMBO! ${pickOne(activeChar.combo)}`;
     if (!isFeverMode()) setStageMood('happy', 1900, q, activeChar.color);
@@ -901,7 +910,7 @@ function miss(txt) {
   combo = 0; correctStreak = 0;
   judgeFx = {txt, at: performance.now()};
   if (!isFeverMode()) {
-    fever = Math.max(0, fever - 7);
+    fever = Math.max(0, fever - 2);
     setStageMood('oops', 1400, pickOne(activeChar.ng));
   }
 }
@@ -1192,7 +1201,7 @@ function drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs) {
       cx.fillText(`${BPM} BPM · ${diff === 'hard' ? 'HARD' : 'NORMAL'}`, px + 14, py + 55);
 
       // FEVER VOLTAGE 게이지
-      const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / 10000) : fever / 100;
+      const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / FEVER_DUR) : fever / 100;
       cx.fillStyle = isFev ? '#ffd166' : '#c8d0ff';
       cx.font = '800 12px sans-serif';
       cx.fillText(isFev ? '🌈 SCIENCE FEVER!!' : '⚡ VOLTAGE', px + 14, py + 84);
@@ -1258,14 +1267,185 @@ function drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs) {
       cx.drawImage(im, W / 2 - (bw * z) / 2, H * 0.50 - (bh * z) / 2 + bounceY, bw * z, bh * z);
       cx.restore();
     }
-    const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / 10000) : fever / 100;
-    const bw = 110, bx = W - bw - 14, by = 36;
-    cx.save();
-    cx.fillStyle = '#0e1130cc'; rr(bx, by, bw, 8, 4); cx.fill();
-    cx.fillStyle = isFev ? '#ffd166' : activeChar.color;
-    rr(bx, by, bw * fevPct, 8, 4); cx.fill();
-    cx.restore();
   }
+}
+
+/* ---------- 피버 게이지(HUD) & 4인 합동 SCIENCE FEVER 대형 연출 ---------- */
+// 좁은 화면이거나 '심플' 연출일 때 화면 상단 중앙에 게이지 + 피버 시 4인 응원 아이콘 표시
+function drawFeverHud(narrow, nowMs, isFev) {
+  if (!narrow && fxMode === 'full') return;
+  const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / FEVER_DUR) : fever / 100;
+  const bw = Math.max(100, Math.min(220, W - 300)), bx = (W - bw) / 2, by = 14;
+  cx.save();
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '800 11px sans-serif';
+  cx.fillStyle = isFev ? '#ffd166' : '#c8d0ff';
+  const remSec = isFev ? Math.max(0, (feverEndAt - nowMs) / 1000).toFixed(1) : '';
+  cx.fillText(isFev ? `🌈 SCIENCE FEVER! ${remSec}s` : `⚡ VOLTAGE ${Math.round(fevPct * 100)}%`, W / 2, by);
+  cx.fillStyle = '#0e1130dd'; rr(bx, by + 8, bw, 9, 4.5); cx.fill();
+  const g = cx.createLinearGradient(bx, 0, bx + bw, 0);
+  if (isFev) { g.addColorStop(0, '#ffd166'); g.addColorStop(.5, '#ff5fa2'); g.addColorStop(1, '#4fd1ff'); }
+  else { g.addColorStop(0, activeChar.color); g.addColorStop(1, activeChar.accent2); }
+  cx.fillStyle = g; rr(bx, by + 8, Math.max(0, bw * fevPct), 9, 4.5); cx.fill();
+
+  // 좁은 화면에서도 피버 발동 시 4인 멤버 응원 아이콘 표시!
+  if (isFev && fxMode === 'full') {
+    const tSec = nowMs / 1000;
+    CHARACTERS.forEach((ch, idx) => {
+      const ic = charImgs[ch.id]?.icon;
+      const ix = W / 2 + (idx - 1.5) * 34;
+      const hop = -Math.abs(Math.sin(tSec * 5.2 + idx * 0.85)) * 4;
+      const iy = by + 33 + hop;
+      if (ic && ic.complete && ic.naturalWidth > 0) cx.drawImage(ic, ix - 12, iy - 12, 24, 24);
+      cx.strokeStyle = '#ffd166'; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(ix, iy, 12, 0, Math.PI * 2); cx.stroke();
+    });
+  }
+  cx.restore();
+}
+
+function drawFeverBanner(L, nowMs) {
+  const isFev = isFeverMode();
+  const tSec = nowMs / 1000;
+
+  // 피버 지속 중(2.4초 대형 배너 종료 후): 레인 상단에 슬림한 무지개 피버 타이머 뱃지 유지
+  if (isFev && nowMs - feverBannerAt > 2400) {
+    const rem = Math.max(0, (feverEndAt - nowMs) / 1000);
+    const py = L.top + 16;
+    const pw = 216, ph = 26;
+    cx.save();
+    cx.globalAlpha = 0.88;
+    cx.fillStyle = 'rgba(15, 16, 48, 0.78)';
+    rr(W / 2 - pw / 2, py - ph / 2, pw, ph, 13); cx.fill();
+    cx.strokeStyle = `hsl(${(nowMs / 6) % 360}, 95%, 68%)`;
+    cx.lineWidth = 2; cx.stroke();
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '900 12.5px sans-serif';
+    cx.fillStyle = '#fff5b8';
+    cx.fillText(`🌈 SCIENCE FEVER · ${rem.toFixed(1)}s`, W / 2, py);
+    cx.restore();
+    return;
+  }
+
+  // 발동 직후 2.4초간 4인 합동 SUPER FEVER 대형 연출!
+  const age = nowMs - feverBannerAt;
+  if (!feverBannerAt || age > 2400) return;
+
+  const enter = Math.min(1, age / 260);
+  const ease = 1 - Math.pow(1 - enter, 3);
+  const pop = age < 260 ? (0.65 + 0.35 * ease + Math.sin(enter * Math.PI) * 0.1) : 1;
+  const alpha = age > 1950 ? Math.max(0, (2400 - age) / 450) : 1;
+  const fs = Math.max(28, Math.min(58, W * 0.062));
+  const cy = (L.top + L.hitY) * 0.44;
+  const sh = (nowMs / 5) % 360;
+
+  cx.save();
+  cx.globalAlpha = alpha;
+
+  // ① 전폭 반투명 무지개 프세카 스피드 리본 (노트 시인성 유지)
+  const ribH = Math.max(116, fs * 2.35);
+  cx.save();
+  cx.globalAlpha = alpha * 0.44;
+  const rg = cx.createLinearGradient(0, cy - ribH / 2, W, cy + ribH / 2);
+  rg.addColorStop(0, `hsl(${sh}, 95%, 56%)`);
+  rg.addColorStop(0.5, `hsl(${(sh + 120) % 360}, 95%, 58%)`);
+  rg.addColorStop(1, `hsl(${(sh + 240) % 360}, 95%, 56%)`);
+  cx.fillStyle = rg;
+  cx.fillRect(0, cy - ribH / 2, W, ribH);
+  cx.restore();
+
+  // 리본 상하단 발광 라인 + 스피드선
+  cx.strokeStyle = '#fff7c2';
+  cx.lineWidth = 2.6;
+  cx.beginPath();
+  cx.moveTo(0, cy - ribH / 2); cx.lineTo(W, cy - ribH / 2);
+  cx.moveTo(0, cy + ribH / 2); cx.lineTo(W, cy + ribH / 2);
+  cx.stroke();
+
+  cx.save();
+  cx.globalAlpha = alpha * 0.45;
+  cx.strokeStyle = '#ffffff';
+  cx.lineWidth = 1.8;
+  for (let i = 0; i < 12; i++) {
+    const ly = cy - ribH / 2 + 10 + ((i * 19) % (ribH - 20));
+    const lx = ((nowMs * 1.9 + i * 190) % (W + 240)) - 240;
+    cx.beginPath(); cx.moveTo(lx, ly); cx.lineTo(lx + 130 + (i % 3) * 45, ly); cx.stroke();
+  }
+  cx.restore();
+
+  // ② 4인 합동 클로즈업 컷인 타일 (미라이 · 류 · 세나 · 유키 전부 등장!)
+  if (fxMode === 'full') {
+    const rightSpace = W - (L.x0 + L.lw * 4);
+    const wide = rightSpace >= 175;
+    if (wide) {
+      // 넓은 화면: 왼쪽 날개에 미라이·류, 오른쪽 날개에 세나·유키 4인 대각 컷인 슬라이드!
+      const tileW = Math.min(148, Math.max(96, (L.x0 - 28) / 2));
+      const tileH = ribH - 12;
+      const slide = (1 - ease) * 140;
+      const spots = [
+        {ch: CHARACTERS[0], x: L.x0 - tileW * 2 - 14 - slide},
+        {ch: CHARACTERS[1], x: L.x0 - tileW - 8 - slide * 0.65},
+        {ch: CHARACTERS[2], x: L.x0 + L.lw * 4 + 8 + slide * 0.65},
+        {ch: CHARACTERS[3], x: L.x0 + L.lw * 4 + tileW + 14 + slide},
+      ];
+      spots.forEach(({ch, x}) => {
+        const im = charImgs[ch.id]?.cutin;
+        cx.save();
+        cx.beginPath();
+        cx.moveTo(x + 14, cy - tileH / 2);
+        cx.lineTo(x + tileW, cy - tileH / 2);
+        cx.lineTo(x + tileW - 14, cy + tileH / 2);
+        cx.lineTo(x, cy + tileH / 2);
+        cx.closePath();
+        cx.save(); cx.clip();
+        cx.fillStyle = '#14193d'; cx.fillRect(x, cy - tileH / 2, tileW, tileH);
+        if (im && im.complete && im.naturalWidth > 0) {
+          const s = Math.max(tileW / im.naturalWidth, tileH / im.naturalHeight);
+          const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+          cx.drawImage(im, x + (tileW - dw) / 2, cy - dh / 2, dw, dh);
+        }
+        cx.restore();
+        cx.strokeStyle = ch.color; cx.lineWidth = 2.6; cx.stroke();
+        cx.restore();
+      });
+    } else {
+      // 좁은 화면: 중앙 배너 바로 위로 4인 원형 아이콘 아치형 팝업!
+      CHARACTERS.forEach((ch, idx) => {
+        const ic = charImgs[ch.id]?.icon;
+        const ix = W / 2 + (idx - 1.5) * 62;
+        const iy = cy - ribH / 2 - 26 + (1 - ease) * 24 - Math.abs(Math.sin(tSec * 6 + idx)) * 4;
+        cx.save();
+        if (ic && ic.complete && ic.naturalWidth > 0) cx.drawImage(ic, ix - 22, iy - 22, 44, 44);
+        cx.strokeStyle = ch.color; cx.lineWidth = 2.6;
+        cx.beginPath(); cx.arc(ix, iy, 22, 0, Math.PI * 2); cx.stroke();
+        cx.restore();
+      });
+    }
+  }
+
+  // ③ 중앙 대형 무지개 '✨ SCIENCE FEVER!! ✨' 엠블럼
+  cx.save();
+  cx.translate(W / 2, cy); cx.scale(pop, pop);
+  const boxW = Math.min(L.lw * 4 - 16, fs * 9.8);
+  cx.fillStyle = 'rgba(10, 12, 36, 0.72)';
+  rr(-boxW / 2, -ribH * 0.42, boxW, ribH * 0.84, 18); cx.fill();
+  cx.strokeStyle = '#ffd166'; cx.lineWidth = 2.2; cx.stroke();
+
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = `900 ${fs}px sans-serif`;
+  const tg = cx.createLinearGradient(-boxW * 0.4, 0, boxW * 0.4, 0);
+  tg.addColorStop(0, `hsl(${sh}, 95%, 68%)`);
+  tg.addColorStop(0.5, '#fff8c5');
+  tg.addColorStop(1, `hsl(${(sh + 180) % 360}, 95%, 68%)`);
+  cx.shadowColor = '#ffd166'; cx.shadowBlur = 22;
+  cx.fillStyle = tg;
+  cx.fillText('✨ SCIENCE FEVER!! ✨', 0, -fs * 0.14, boxW - 24);
+  cx.shadowBlur = 0;
+  cx.font = `800 ${Math.max(12, Math.round(fs * 0.28))}px sans-serif`;
+  cx.fillStyle = '#fff7c2';
+  cx.fillText('4인 합동 피버 타임! 12초 동안 무대가 최고조로 빛나요 ★', 0, fs * 0.52, boxW - 24);
+  cx.restore();
+
+  cx.restore();
 }
 
 /* ---------- 스킬 / 피버 컷인 배너 (실제 캐릭터 클로즈업 일러스트!) ---------- */
@@ -1438,6 +1618,17 @@ function draw() {
   if (feverActive && nowMs >= feverEndAt) { feverActive = false; fever = 0; }
   const isFev = isFeverMode();
   stageCharFx.hitPulse = Math.max(0, stageCharFx.hitPulse - 0.08);
+  // 피버 지속 중 무지개 별가루 파티클 자동 분출!
+  if (isFev && fxMode === 'full' && Math.random() < 0.28) {
+    particles.push({
+      x: Math.random() * W, y: H * 0.85,
+      vx: (Math.random() - .5) * 70, vy: -180 - Math.random() * 190,
+      size: 3.5 + Math.random() * 4.5,
+      color: ['#4fd1ff', '#ff5fa2', '#ffd166', '#c084fc', '#4ade80'][Math.random() * 5 | 0],
+      kind: 'star', at: nowMs, dur: 900 + Math.random() * 500,
+      rot: Math.random() * 6.28, vrot: (Math.random() - .5) * 6
+    });
+  }
 
   const L = layout(), travel = DIFF[diff].travel, span = L.hitY - L.top;
   const beatP = ((n % BEAT) + BEAT) % BEAT / BEAT;
@@ -1628,6 +1819,8 @@ function draw() {
 
   // ⑨ 스킬 / 피버 컷인 배너
   drawCutinBanner(L, tSec, nowMs);
+  drawFeverBanner(L, nowMs);
+  drawFeverHud(narrowMode, nowMs, isFev);
 
   // ⑩ 순간 플래시
   if (stageFlash.alpha > 0.005) {
