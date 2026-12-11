@@ -45,6 +45,7 @@ input[type=range]{width:100%;accent-color:var(--a)}
 .kbd{display:inline-block;padding:1px 7px;border-radius:5px;background:#24295a;color:var(--txt);font-weight:700}
 #quit{position:fixed;left:12px;top:12px;z-index:4;padding:6px 12px;border-radius:9px;border:1px solid #3c4480;background:#0e1130cc;color:#c8cff8;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 #fxToggleHud{position:fixed;left:86px;top:12px;z-index:4;padding:6px 11px;border-radius:9px;border:1px solid #3c4480;background:#0e1130cc;color:#4fd1ff;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+#lyricsToggleHud{position:fixed;left:184px;top:12px;z-index:4;padding:6px 11px;border-radius:9px;border:1px solid #3c4480;background:#0e1130cc;color:#9aa0d0;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 .res-hero{display:flex;align-items:center;gap:14px;margin:8px 0 6px;padding:12px;border-radius:16px;background:radial-gradient(circle at 22% 50%,color-mix(in srgb,var(--char) 28%,#0e1130),#0e1130 82%);border:1px solid color-mix(in srgb,var(--char) 55%,#2e3568)}
 .res-portrait{width:112px;height:152px;flex:none;border-radius:14px;overflow:hidden;border:2px solid var(--char);box-shadow:0 0 22px color-mix(in srgb,var(--char) 42%,transparent);background:#0d102b}
 .res-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
@@ -86,6 +87,7 @@ input[type=range]{width:100%;accent-color:var(--a)}
 <canvas id="cv"></canvas>
 <button id="quit" class="hidden">■ 그만</button>
 <button id="fxToggleHud" class="hidden">✨ 연출 ON</button>
+<button id="lyricsToggleHud" class="hidden">♪ 가사 OFF</button>
 
 <!-- 시작 화면 -->
 <div id="title" class="screen">
@@ -123,6 +125,11 @@ input[type=range]{width:100%;accent-color:var(--a)}
         </div>
       </div>
     </div>
+    <label>하단 가사 자막 <span class="muted">(보컬곡 · 후렴구 캐릭터 말풍선은 자동 표시)</span></label>
+    <div class="seg" id="lyricsSeg">
+      <button data-ly="off" class="on">OFF (집중 모드)</button>
+      <button data-ly="on">♪ ON (하단 1줄 자막)</button>
+    </div>
     <label>싱크 보정: <b id="offVal">0</b> ms <span class="muted">(판정이 늦으면 +, 빠르면 −)</span></label>
     <input id="inOff" type="range" min="-200" max="200" step="10" value="0">
     <label>곡 선택 <span class="muted" id="boardMode"></span></label>
@@ -130,7 +137,7 @@ input[type=range]{width:100%;accent-color:var(--a)}
     <div class="help">
       문제를 읽고, 떨어지는 보기 중 <b>정답 칸</b>을 판정선에서 박자에 맞춰 누르세요.<br>
       리듬 노트: <b>짧게 탭</b> · <b>길게 누르기</b>(끝까지 누르고 떼기) · <b>노란 선 = 두 개 동시</b><br>
-      정답과 콤보로 <b>⚡ VOLTAGE</b>를 100%까지 채우면 4인 합동 <b>✨ SCIENCE FEVER</b>가 10초간 발동해요!<br>
+      정답과 콤보로 <b>⚡ VOLTAGE</b>를 100%까지 채우면 4인 합동 <b>✨ SCIENCE FEVER</b>가 12초간 발동해요!<br>
       조작: <span class="kbd">D</span> <span class="kbd">F</span> <span class="kbd">J</span> <span class="kbd">K</span> 또는 레인 터치
     </div>
   </div>
@@ -268,7 +275,20 @@ CHARACTERS.forEach(c => {
 const C3 = [130.81, 164.81, 196], Am = [220, 261.63, 329.63], F = [174.61, 220, 261.63], G = [196, 246.94, 293.66],
       Dm = [146.83, 174.61, 220], Bb = [116.54, 146.83, 174.61], Em = [164.81, 196, 246.94], D = [146.83, 185, 220];
 const SONGS = [
-  {id: 'electric', charId: 'mirai', title: '스파크 라인', unit: '전기와 자기', bpm: 96, style: 'electro', color: '#4fd1ff', chords: [Am, F, C3, G], questions: [
+  {id: 'electric', charId: 'mirai', title: '스파크 라인', unit: '전기와 자기', bpm: 107.55, audio: 'music/스파크 라인(Spark Line).mp3', audioOffset: 0.266, style: 'electro', color: '#4fd1ff', chords: [Am, F, C3, G],
+    lyrics: [
+      {t: 17.8, end: 22.3, text: '부딪혀 반짝 마찰 전기'},
+      {t: 22.3, end: 26.8, text: '움직이는 건 작은 전자 하나'},
+      {t: 26.8, end: 31.3, text: '가까이 가면 정전기 유도'},
+      {t: 31.3, end: 35.8, text: '보이지 않아도 짜릿한 시그널'},
+      {t: 35.8, end: 38.4, text: '전류는 A · 전압은 V · 저항은 Ω으로 맞춰가'},
+      {t: 38.4, end: 41.2, text: '마이너스에서 플러스로 달려가'},
+      {t: 41.2, end: 45.0, text: '직렬 회로엔 똑같이 흘러가'},
+      {t: 45.0, end: 49.5, text: '스파크 라인 빛을 따라 리듬 위에 전기를 켜봐', chorus: true},
+      {t: 49.5, end: 54.0, text: 'N극에서 S극으로 퍼지는 자기장', chorus: true},
+      {t: 54.0, end: 58.5, text: '도선 주위 동심원처럼 번져가', chorus: true},
+      {t: 58.5, end: 63.5, text: '돌아가는 전동기 멈추지 마 · 사이언스 비트 시작해!', chorus: true},
+    ], questions: [
     {q:'털가죽으로 문지른 고무풍선이 전기를 띠는 현상은?', a:'마찰 전기', w:['전기 저항','자기장','전류']},
     {q:'두 물체를 마찰할 때 이동하는 입자는?', a:'전자', w:['원자핵','양성자','중성자']},
     {q:'대전체를 가까이 하면 금속 양 끝이 서로 다른 전기를 띠는 현상은?', a:'정전기 유도', w:['마찰 전기','전류','자기력']},
@@ -282,7 +302,17 @@ const SONGS = [
     {q:'직선 도선에 전류가 흐를 때 주위 자기장의 모양은?', a:'동심원', w:['직선','나선','정사각형']},
     {q:'자기장 속 도선이 받는 힘을 이용해 회전하는 장치는?', a:'전동기', w:['전구','전열기','건전지']},
   ]},
-  {id: 'breath', charId: 'yuki', title: '숨결 루프', unit: '호흡과 배설', bpm: 88, style: 'chill', color: '#4ade80', chords: [F, C3, Dm, Bb], questions: [
+  {id: 'breath', charId: 'yuki', title: '숨결 루프', unit: '호흡과 배설', bpm: 102.05, audio: 'music/숨결 루프.mp3', audioOffset: 0.159, style: 'chill', color: '#4ade80', chords: [F, C3, Dm, Bb],
+    lyrics: [
+      {t: 9.4, end: 14.1, text: '숨을 들이쉬면 갈비뼈 올라가 · 가로막은 내려가'},
+      {t: 14.1, end: 18.8, text: '흉강의 부피가 커지는 순간 · 작은 폐포 속 산소가 확산돼'},
+      {t: 18.8, end: 25.8, text: '몸속을 돌고 도는 맑은 리듬 · 단백질이 남긴 암모니아는'},
+      {t: 25.8, end: 32.9, text: '간을 지나 요소로 바뀌어가 · 깨끗하게 비워내는 순환의 루프'},
+      {t: 37.6, end: 42.3, text: '숨결 루프 박자에 맞춰 · 깊게 들이쉬고 내쉬어 봐', chorus: true},
+      {t: 42.3, end: 47.0, text: '콩팥 속 네프론이 지켜주는 균형', chorus: true},
+      {t: 47.0, end: 54.0, text: '사구체에서 보먼주머니로 여과돼', chorus: true},
+      {t: 54.0, end: 64.0, text: '세뇨관 포도당은 다시 재흡수 · 맑아지는 호흡처럼 흘러가', chorus: true},
+    ], questions: [
     {q:'폐에서 기체 교환이 일어나는 작은 공기 주머니는?', a:'폐포', w:['기관지','기관','융털']},
     {q:'숨을 들이쉴 때 갈비뼈는?', a:'올라간다', w:['내려간다','변화 없음','앞뒤로 흔들림']},
     {q:'숨을 들이쉴 때 가로막은?', a:'내려간다', w:['올라간다','변화 없음','사라진다']},
@@ -296,7 +326,16 @@ const SONGS = [
     {q:'사구체에서 보먼주머니로 물질이 이동하는 과정은?', a:'여과', w:['재흡수','분비','확산']},
     {q:'세뇨관에서 포도당이 모세혈관으로 되돌아가는 과정은?', a:'재흡수', w:['여과','분비','배출']},
   ]},
-  {id: 'stars', charId: 'yuki', title: '별빛 시차', unit: '별과 우주', bpm: 104, style: 'space', color: '#c084fc', chords: [Em, C3, G, D], questions: [
+  {id: 'stars', charId: 'yuki', title: '별빛 시차', unit: '별과 우주', bpm: 106.20, audio: 'music/별빛 시차.mp3', audioOffset: 0.315, style: 'space', color: '#c084fc', chords: [Em, C3, G, D],
+    lyrics: [
+      {t: 9.0, end: 15.8, text: '지구 공전에 달라지는 별의 자리 · 그 각의 반은 연주 시차'},
+      {t: 15.8, end: 22.6, text: '일 초면 거리는 일 파섹 · 시차가 클수록 가까이 빛나'},
+      {t: 22.6, end: 31.6, text: '거리가 두 배면 밝기는 1/4 · 1등급은 6등급보다 백 배 밝아'},
+      {t: 31.6, end: 40.7, text: '십 파섹에 놓아둔 절대 등급 · 숫자가 작을수록 선명한 별빛'},
+      {t: 45.2, end: 49.7, text: '별빛 시차 밤하늘을 건너 · 가장 뜨거운 파란 별을 따라가', chorus: true},
+      {t: 49.7, end: 54.2, text: '우리가 숨 쉬는 우리은하 · 옆에서 보면 볼록한 원반 모양', chorus: true},
+      {t: 54.2, end: 63.0, text: '태양계가 머무는 나선팔 위에서 · 성운 너머로 노래해', chorus: true},
+    ], questions: [
     {q:'지구 공전 때문에 가까운 별의 위치가 달라 보이는 각의 1/2은?', a:'연주 시차', w:['시차','등급','광년']},
     {q:'연주 시차가 1″인 별까지의 거리는?', a:'1 pc', w:['1 광년','1 AU','10 pc']},
     {q:'연주 시차가 클수록 별까지의 거리는?', a:'가깝다', w:['멀다','같다','알 수 없다']},
@@ -310,7 +349,16 @@ const SONGS = [
     {q:'태양계는 우리은하의 어디에 있을까?', a:'나선팔', w:['은하 중심','헤일로','은하 밖']},
     {q:'성간 물질이 모여 구름처럼 보이는 천체는?', a:'성운', w:['성단','혜성','행성']},
   ]},
-  {id: 'property', charId: 'ryu', title: '밀도 스윙', unit: '물질의 특성', bpm: 100, style: 'funk', color: '#fb923c', chords: [Dm, G, C3, Am], questions: [
+  {id: 'property', charId: 'ryu', title: '밀도 스윙', unit: '물질의 특성', bpm: 104.15, audio: 'music/밀도 스윙.mp3', audioOffset: 0.167, style: 'funk', color: '#fb923c', chords: [Dm, G, C3, Am],
+    lyrics: [
+      {t: 9.2, end: 16.1, text: '양에 상관없는 고유한 색깔 · 그게 바로 물질의 특성'},
+      {t: 16.1, end: 23.0, text: '밀도는 질량 나누기 부피 · 물보다 작으면 가볍게 떠 올라'},
+      {t: 23.0, end: 30.0, text: '용매 백 그램에 녹는 용해도 · 고체는 온도가 높을수록 커져'},
+      {t: 30.0, end: 36.9, text: '기체는 반대로 작아져 · 압력이 낮아지면 끓는점도 내려가'},
+      {t: 36.9, end: 43.8, text: '밀도 스윙 리듬을 갈라봐 · 끓는점 차이엔 깔끔하게 증류', chorus: true},
+      {t: 43.8, end: 50.7, text: '용해도 차이엔 순수한 재결정 · 물과 기름은 분별 깔때기로', chorus: true},
+      {t: 50.7, end: 62.0, text: '잉크 속 색소는 크로마토그래피 · 완벽하게 분리해 내', chorus: true},
+    ], questions: [
     {q:'물질의 양에 관계없이 그 물질만 가지는 고유한 성질은?', a:'물질의 특성', w:['부피','질량','온도']},
     {q:'밀도를 구하는 식은?', a:'질량÷부피', w:['부피÷질량','질량×부피','질량+부피']},
     {q:'질량 20 g, 부피 10 cm³인 물질의 밀도는?', a:'2 g/cm³', w:['0.5 g/cm³','200 g/cm³','10 g/cm³']},
@@ -324,7 +372,16 @@ const SONGS = [
     {q:'서로 섞이지 않는 물과 식용유를 분리하는 도구는?', a:'분별 깔때기', w:['거름종이','증류 장치','자석']},
     {q:'사인펜 잉크의 색소를 이동 속도 차이로 분리하는 방법은?', a:'크로마토그래피', w:['증류','재결정','거름']},
   ]},
-  {id: 'geosphere', charId: 'ryu', title: '맨틀 그루브', unit: '지권의 변화', bpm: 92, style: 'rock', color: '#d6a565', chords: [Am, G, F, Em], questions: [
+  {id: 'geosphere', charId: 'ryu', title: '맨틀 그루브', unit: '지권의 변화', bpm: 102.95, audio: 'music/맨틀 그루브.mp3', audioOffset: 0.171, style: 'rock', color: '#d6a565', chords: [Am, G, F, Em],
+    lyrics: [
+      {t: 9.3, end: 16.3, text: '가장 바깥은 단단한 지각 · 부피가 제일 큰 건 뜨거운 맨틀'},
+      {t: 16.3, end: 23.3, text: '액체로 흐르는 깊은 외핵 · 땅속의 비밀은 지진파로 읽어내'},
+      {t: 23.3, end: 32.6, text: '조흔판 위 남긴 조흔색 · 방해석에 염산이면 보글거려 거품'},
+      {t: 32.6, end: 42.0, text: '마그마 식으면 화성암 · 천천히 식을수록 결정은 커져가'},
+      {t: 46.6, end: 51.3, text: '맨틀 그루브 대지를 울려봐 · 발밑에서 깨어나는 지구의 비트', chorus: true},
+      {t: 51.3, end: 55.9, text: '차곡차곡 쌓인 퇴적암의 층리 · 열과 압력으로 변성암', chorus: true},
+      {t: 55.9, end: 64.0, text: '오랜 시간 부서지는 풍화를 지나 · 생명이 자라나는 토양으로', chorus: true},
+    ], questions: [
     {q:'지권의 층상 구조 중 가장 바깥층은?', a:'지각', w:['맨틀','외핵','내핵']},
     {q:'지구 내부에서 부피가 가장 큰 층은?', a:'맨틀', w:['지각','외핵','내핵']},
     {q:'액체 상태로 추정되는 지구 내부의 층은?', a:'외핵', w:['내핵','맨틀','지각']},
@@ -338,7 +395,16 @@ const SONGS = [
     {q:'암석이 오랜 시간에 걸쳐 부서지고 분해되는 현상은?', a:'풍화', w:['퇴적','변성','분출']},
     {q:'암석이 풍화되어 만들어진, 식물이 자랄 수 있는 흙은?', a:'토양', w:['마그마','광물','화석']},
   ]},
-  {id: 'light', charId: 'mirai', title: '프리즘 웨이브', unit: '빛과 파동', bpm: 112, style: 'electro', color: '#facc15', chords: [C3, G, Am, F], questions: [
+  {id: 'light', charId: 'mirai', title: '프리즘 웨이브', unit: '빛과 파동', bpm: 112.15, audio: 'music/프리즘 웨이브.mp3', audioOffset: 0.285, style: 'electro', color: '#facc15', chords: [C3, G, Am, F],
+    lyrics: [
+      {t: 8.6, end: 15.0, text: '빨강 초록 파랑 빛의 삼원색 · 빨강과 초록이 만나면 노란색'},
+      {t: 15.0, end: 21.4, text: '세 빛을 모두 다 합치면 하얀색 · 무대 위 프리즘이 열려'},
+      {t: 21.4, end: 30.0, text: '평면거울 속엔 좌우가 바뀌어 · 입사각과 반사각 언제나 똑같아'},
+      {t: 30.0, end: 38.5, text: '물에서 공기로 꺾이는 굴절 · 볼록 렌즈 오목 렌즈 작아지는 세상'},
+      {t: 42.8, end: 47.1, text: '프리즘 웨이브 파동을 타봐 · 한 번 진동하는 시간 그게 주기', chorus: true},
+      {t: 47.1, end: 51.4, text: '마루에서 마루까지 이어진 파장 · 소리의 크기는 진폭으로 커져', chorus: true},
+      {t: 51.4, end: 60.0, text: '소리의 높낮인 진동수로 올라가 · 빛과 소리의 리듬 위로!', chorus: true},
+    ], questions: [
     {q:'빛의 삼원색은?', a:'빨강·초록·파랑', w:['빨강·노랑·파랑','빨강·초록·노랑','노랑·청록·자홍']},
     {q:'빨간빛과 초록빛을 합성하면 어떤 색으로 보일까?', a:'노란색', w:['흰색','자홍색','청록색']},
     {q:'빛의 삼원색을 모두 합성하면?', a:'흰색', w:['검은색','노란색','회색']},
@@ -352,7 +418,16 @@ const SONGS = [
     {q:'소리의 크기(세기)를 결정하는 요소는?', a:'진폭', w:['진동수','파형','파장']},
     {q:'소리의 높낮이를 결정하는 요소는?', a:'진동수', w:['진폭','파형','매질']},
   ]},
-  {id: 'matter', charId: 'sena', title: '원자 댄스', unit: '물질의 구성', bpm: 104, style: 'funk', color: '#f472b6', chords: [Em, Am, D, G], questions: [
+  {id: 'matter', charId: 'sena', title: '원자 댄스', unit: '물질의 구성', bpm: 108.00, audio: 'music/원자 댄스.mp3', audioOffset: 0.064, style: 'funk', color: '#f472b6', chords: [Em, Am, D, G],
+    lyrics: [
+      {t: 8.9, end: 15.6, text: '더는 쪼개지지 않는 기본 원소 · 물 전기 분해하면 수소와 산소'},
+      {t: 15.6, end: 22.2, text: '나트륨 불꽃은 반짝 노란색 · 구리의 불꽃은 신비한 청록색'},
+      {t: 22.2, end: 31.1, text: '원자의 중심엔 플러스 원자핵 · 전자와 전하량 같아서 중성'},
+      {t: 31.1, end: 40.0, text: '성질을 지닌 가장 작은 분자 · 물 분자 하나엔 원자가 세 개'},
+      {t: 44.4, end: 48.9, text: '원자 댄스 쇼타임이 시작돼 · 작은 입자들이 무대 위를 뛰어', chorus: true},
+      {t: 48.9, end: 53.3, text: '원소 기호 Na는 나트륨이야 · 전자를 잃으면 당당한 양이온', chorus: true},
+      {t: 53.3, end: 62.5, text: '염화 이온은 전자 하나를 얻어 · 선 스펙트럼으로 원소를 찾아내!', chorus: true},
+    ], questions: [
     {q:'더 이상 다른 물질로 분해되지 않는, 물질의 기본 성분은?', a:'원소', w:['분자','화합물','혼합물']},
     {q:'물을 전기 분해하면 생기는 두 기체는?', a:'수소·산소', w:['수소·질소','산소·탄소','질소·산소']},
     {q:'불꽃 반응에서 나트륨의 불꽃색은?', a:'노란색', w:['보라색','청록색','빨간색']},
@@ -434,7 +509,8 @@ const KEYS = {KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, Digit1: 0, Digit2: 1, Digit3: 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-let diff = 'normal', offsetMs = 0, fxMode = 'full';
+let diff = 'normal', offsetMs = 0, fxMode = 'full', lyricsMode = 'off';
+let lastChorusIdx = -1;
 let ac = null, master = null, noiseBuf = null;
 let t0 = 0, schedStep = 0, schedTimer = null, running = false;
 let items = [], endTime = 0;
@@ -450,6 +526,7 @@ let stageCharFx = {
   moodUntil: 0,
   quote: '',
   quoteUntil: 0,
+  singing: false,
   hitPulse: 0,
   shakeUntil: 0,
   flareAt: 0,
@@ -468,6 +545,7 @@ const pickOne = arr => arr[Math.random() * arr.length | 0];
 
 try { offsetMs = +localStorage.getItem('sb_offset') || 0; } catch (e) {}
 try { fxMode = localStorage.getItem('sb_fx') === 'simple' ? 'simple' : 'full'; } catch (e) {}
+try { lyricsMode = localStorage.getItem('sb_lyrics') === 'on' ? 'on' : 'off'; } catch (e) {}
 try {
   const sc = localStorage.getItem('sb_char');
   if (sc === 'auto' || CHAR_MAP[sc]) selectedCharMode = sc;
@@ -480,7 +558,14 @@ function syncFxUI() {
   $('fxToggleHud').textContent = fxMode === 'full' ? '✨ 연출 ON' : '연출 OFF';
   $('fxToggleHud').style.color = fxMode === 'full' ? '#4fd1ff' : '#9aa0d0';
 }
+function syncLyricsUI() {
+  document.querySelectorAll('#lyricsSeg button').forEach(b => b.classList.toggle('on', b.dataset.ly === lyricsMode));
+  $('lyricsToggleHud').textContent = lyricsMode === 'on' ? '♪ 가사 ON' : '♪ 가사 OFF';
+  $('lyricsToggleHud').style.color = lyricsMode === 'on' ? '#ff9ac6' : '#9aa0d0';
+  $('lyricsToggleHud').style.borderColor = lyricsMode === 'on' ? '#ff5fa299' : '#3c4480';
+}
 syncFxUI();
+syncLyricsUI();
 
 function updateHeroPreview(ch, customBubble) {
   document.documentElement.style.setProperty('--char', ch.color);
@@ -579,7 +664,7 @@ function setStageMood(mood, ms, quote, flareColor) {
   const tNow = performance.now();
   stageCharFx.mood = mood;
   stageCharFx.moodUntil = tNow + ms;
-  if (quote) { stageCharFx.quote = quote; stageCharFx.quoteUntil = tNow + Math.max(ms, 2400); }
+  if (quote) { stageCharFx.quote = quote; stageCharFx.quoteUntil = tNow + Math.max(ms, 2400); stageCharFx.singing = false; }
   if (mood === 'oops') stageCharFx.shakeUntil = tNow + 360;
   if (flareColor) { stageCharFx.flareAt = tNow; stageCharFx.flareColor = flareColor; }
 }
@@ -762,8 +847,32 @@ function feverSfx() {
   });
 }
 
-/* ---------- 시간 ---------- */
+/* ---------- MP3 보컬 트랙 + 정밀 리듬 시간 ---------- */
+let bgm = null, bgmMode = false, bgmStarted = false, bgmClockAnchor = 0, bgmFallbackAt = 0;
+
+function fallbackToSynth() {
+  if (!bgmMode || !running) return;
+  bgmMode = false;
+  if (bgm) { try { bgm.pause(); } catch (e) {} bgm = null; }
+  t0 = ac.currentTime + .4; schedStep = 0;
+  clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
+}
+
 function now() {
+  if (bgmMode && bgm) {
+    const perf = performance.now() / 1000;
+    const off = song.audioOffset || 0;
+    const raw = bgm.currentTime - off;
+    if (!bgmStarted) {
+      if (bgm.currentTime > 0.001) { bgmStarted = true; bgmClockAnchor = perf - raw; }
+      else return -off - offsetMs / 1000;
+    } else if (!bgm.paused) {
+      const est = perf - bgmClockAnchor;
+      if (Math.abs(est - raw) > 0.04) bgmClockAnchor = perf - raw;
+      else bgmClockAnchor += (perf - raw - bgmClockAnchor) * 0.08;
+    }
+    return (perf - bgmClockAnchor) - offsetMs / 1000;
+  }
   const lat = (ac.outputLatency || ac.baseLatency || 0);
   return ac.currentTime - t0 - lat - offsetMs / 1000;
 }
@@ -771,6 +880,7 @@ function now() {
 /* ---------- 게임 흐름 ---------- */
 function startGame() {
   initAudio(); ac.resume();
+  stopAudio();
   activeChar = resolveChar(song);
   try {
     localStorage.setItem('sb_cls', $('inCls').value.trim());
@@ -780,7 +890,7 @@ function startGame() {
   buildChart();
   score = combo = maxCombo = nPerfect = correct = correctStreak = 0; wrongList = [];
   judgeFx = answerFx = cutin = null;
-  fever = 0; feverActive = false; feverEndAt = 0; feverBannerAt = 0;
+  fever = 0; feverActive = false; feverEndAt = 0; feverBannerAt = 0; lastChorusIdx = -1;
   particles.length = 0; rings.length = 0;
   const openLine = activeChar.start(song);
   setStageMood('happy', 2400, openLine, activeChar.color);
@@ -788,15 +898,36 @@ function startGame() {
   laneDown.fill(0); ptrLane.clear();
   $('title').classList.add('hidden'); $('result').classList.add('hidden');
   $('quit').classList.remove('hidden'); $('fxToggleHud').classList.remove('hidden');
-  t0 = ac.currentTime + .8; schedStep = 0;
-  clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
+  $('lyricsToggleHud').classList.toggle('hidden', !(song.lyrics && song.lyrics.length));
+
+  if (song.audio) {
+    bgmMode = true; bgmStarted = false; bgmClockAnchor = performance.now() / 1000;
+    const a = new Audio(encodeURI(song.audio));
+    a.preload = 'auto';
+    a.volume = 0.82;
+    bgm = a;
+    a.onerror = () => { if (bgm === a) fallbackToSynth(); };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (bgm === a) fallbackToSynth(); });
+  } else {
+    bgmMode = false;
+    t0 = ac.currentTime + .8; schedStep = 0;
+    clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
+  }
   running = true;
   if (location.search.includes('fever=1')) setTimeout(() => { if (running) addFever(100); }, 750);
 }
-function stopAudio() { clearInterval(schedTimer); schedTimer = null; }
+function stopAudio() {
+  clearInterval(schedTimer); schedTimer = null;
+  bgmMode = false; bgmStarted = false;
+  if (bgm) {
+    try { bgm.onerror = null; bgm.pause(); bgm.currentTime = 0; } catch (e) {}
+    bgm = null;
+  }
+}
 function finish() {
   running = false; stopAudio();
-  $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden');
+  $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden'); $('lyricsToggleHud').classList.add('hidden');
   const rows = items.filter(i => i.type === 'row').length;
   const taps = items.filter(i => i.type === 'note').length;
   const holds = items.filter(i => i.type === 'hold').length;
@@ -1166,15 +1297,15 @@ function drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs) {
       const by = Math.max(152, cardY - bh - 14);
       cx.save();
       cx.globalAlpha = al;
-      cx.fillStyle = '#121638ee';
+      cx.fillStyle = stageCharFx.singing ? '#1a1238ee' : '#121638ee';
       rr(bx, by, bw, bh, 14); cx.fill();
-      cx.strokeStyle = isFev ? '#ffd166' : activeChar.color;
+      cx.strokeStyle = isFev ? '#ffd166' : (stageCharFx.singing ? '#ff7ad9' : activeChar.color);
       cx.lineWidth = 2; cx.stroke();
-      cx.fillStyle = '#121638ee';
+      cx.fillStyle = stageCharFx.singing ? '#1a1238ee' : '#121638ee';
       cx.beginPath();
       cx.moveTo(stageCx - 7, by + bh - 1); cx.lineTo(stageCx + 7, by + bh - 1); cx.lineTo(stageCx, by + bh + 9);
       cx.closePath(); cx.fill();
-      cx.fillStyle = '#f2f7ff';
+      cx.fillStyle = stageCharFx.singing ? '#ffe6f7' : '#f2f7ff';
       cx.font = '700 13px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
       lines.forEach((ln, k) => cx.fillText(ln, stageCx, by + 18 + k * 18));
       cx.restore();
@@ -1198,7 +1329,7 @@ function drawSidePanels(L, tSec, beatP, pulse, isFev, nowMs) {
       cx.fillStyle = '#fff'; cx.font = '900 18px sans-serif';
       cx.fillText(song.title, px + 14, py + 31);
       cx.fillStyle = '#9aa0d0'; cx.font = '700 12px sans-serif';
-      cx.fillText(`${BPM} BPM · ${diff === 'hard' ? 'HARD' : 'NORMAL'}`, px + 14, py + 55);
+      cx.fillText(`${Math.round(BPM)} BPM · ${diff === 'hard' ? 'HARD' : 'NORMAL'}${song.audio ? ' · 🎵' : ''}`, px + 14, py + 55);
 
       // FEVER VOLTAGE 게이지
       const fevPct = isFev ? Math.max(0, (feverEndAt - nowMs) / FEVER_DUR) : fever / 100;
@@ -1564,6 +1695,53 @@ function drawCutinBanner(L, tSec, nowMs) {
   cx.restore();
 }
 
+function drawLyricsBar(L, n, nowMs, isFev) {
+  if (!song.lyrics || !song.lyrics.length) return;
+  let curIdx = -1;
+  for (let i = 0; i < song.lyrics.length; i++) {
+    const ly = song.lyrics[i];
+    if (n >= ly.t && n < ly.end) { curIdx = i; break; }
+  }
+  if (curIdx < 0) return;
+  const cur = song.lyrics[curIdx];
+
+  // ② 후렴구 하이라이트 → 캐릭터 말풍선에 노래하듯 자동 표시!
+  if (cur.chorus && curIdx !== lastChorusIdx) {
+    lastChorusIdx = curIdx;
+    const isOops = nowMs < stageCharFx.moodUntil && stageCharFx.mood === 'oops';
+    if (fxMode === 'full' && !isOops) {
+      stageCharFx.quote = '♪ ' + cur.text;
+      stageCharFx.quoteUntil = nowMs + Math.max(2600, (cur.end - cur.t) * 1000);
+      stageCharFx.singing = true;
+    }
+  }
+
+  // ③ 하단 1줄 반투명 자막 (ON일 때만 판정선 D·F·J·K 아래 여백에 표시)
+  if (lyricsMode !== 'on') return;
+  const fadeIn = Math.min(1, (n - cur.t) / 0.22);
+  const fadeOut = Math.min(1, (cur.end - n) / 0.26);
+  const alpha = Math.max(0, Math.min(fadeIn, fadeOut)) * (cur.chorus ? 0.92 : 0.78);
+  if (alpha <= 0.02) return;
+
+  const ly = Math.min(H - 22, L.hitY + 58);
+  const fs = W < 540 ? 12.5 : 14;
+  const label = (cur.chorus ? '♫ ' : '♪ ') + cur.text;
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.font = `${cur.chorus ? 800 : 700} ${fs}px sans-serif`;
+  const maxW = Math.min(W - 28, L.lw * 4 + 80);
+  const tw = Math.min(maxW - 28, cx.measureText(label).width);
+  const pw = tw + 30, ph = 28;
+  cx.fillStyle = cur.chorus ? 'rgba(26, 16, 56, 0.72)' : 'rgba(11, 14, 38, 0.62)';
+  rr(W / 2 - pw / 2, ly - ph / 2, pw, ph, 14); cx.fill();
+  cx.strokeStyle = isFev ? '#ffd166aa' : (cur.chorus ? '#ff7ad9aa' : activeChar.color + '55');
+  cx.lineWidth = cur.chorus ? 1.8 : 1.2; cx.stroke();
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillStyle = cur.chorus ? '#ffe8f8' : '#dde6ff';
+  cx.fillText(label, W / 2, ly + 0.5, maxW - 24);
+  cx.restore();
+}
+
 function drawParticlesAndRings(nowMs) {
   if (fxMode !== 'full') return;
   cx.save();
@@ -1613,6 +1791,9 @@ function draw() {
 
   const n = now();
   checkMisses(n);
+  if (bgmMode && bgm && n > endTime - BAR) {
+    bgm.volume = Math.max(0, Math.min(0.82, 0.82 * ((endTime - n) / BAR)));
+  }
   if (n > endTime) { finish(); return; }
 
   if (feverActive && nowMs >= feverEndAt) { feverActive = false; fever = 0; }
@@ -1817,10 +1998,11 @@ function draw() {
     cx.restore();
   }
 
-  // ⑨ 스킬 / 피버 컷인 배너
+  // ⑨ 스킬 / 피버 컷인 배너 & 가사 연출 (후렴구 말풍선 + 하단 1줄 자막)
   drawCutinBanner(L, tSec, nowMs);
   drawFeverBanner(L, nowMs);
   drawFeverHud(narrowMode, nowMs, isFev);
+  drawLyricsBar(L, n, nowMs, isFev);
 
   // ⑩ 순간 플래시
   if (stageFlash.alpha > 0.005) {
@@ -1905,7 +2087,7 @@ function renderSongs() {
     return `<div class="song" data-i="${i}" style="--c:${s.color}">
       <div class="song-head">
         <img class="song-char-ico" src="${ch.iconSrc}" data-ch="${ch.id}" alt="${esc(ch.name)}" title="기본 캐릭터: ${esc(ch.name)}">
-        <div><b>${esc(s.title)}</b><span>${esc(s.unit)} · ${s.bpm} BPM · ${esc(ch.name)}</span></div>
+        <div><b>${esc(s.title)}${s.audio ? ' <span style="display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;border-radius:99px;background:#ff5fa233;border:1px solid #ff5fa299;color:#ff9ac6;font-size:10.5px;font-weight:800">🎵 보컬곡</span>' : ''}</b><span>${esc(s.unit)} · ${Math.round(s.bpm)} BPM · ${esc(ch.name)}</span></div>
         <button class="play" data-i="${i}" aria-label="${esc(s.title)} 시작">▶</button>
       </div>
       <ol class="top3" id="top_${s.id}"><li class="empty">불러오는 중…</li></ol>
@@ -1946,11 +2128,21 @@ $('fxToggleHud').onclick = () => {
   try { localStorage.setItem('sb_fx', fxMode); } catch (e) {}
   syncFxUI();
 };
+document.querySelectorAll('#lyricsSeg button').forEach(b => b.onclick = () => {
+  lyricsMode = b.dataset.ly;
+  try { localStorage.setItem('sb_lyrics', lyricsMode); } catch (e) {}
+  syncLyricsUI();
+});
+$('lyricsToggleHud').onclick = () => {
+  lyricsMode = lyricsMode === 'on' ? 'off' : 'on';
+  try { localStorage.setItem('sb_lyrics', lyricsMode); } catch (e) {}
+  syncLyricsUI();
+};
 $('inOff').oninput = e => { offsetMs = +e.target.value; $('offVal').textContent = offsetMs; };
 $('inName').onchange = $('inCls').onchange = refreshTops;
 $('againBtn').onclick = startGame;
 $('homeBtn').onclick = () => { $('result').classList.add('hidden'); $('title').classList.remove('hidden'); refreshTops(); };
-$('quit').onclick = () => { running = false; stopAudio(); $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden'); $('title').classList.remove('hidden'); refreshTops(); };
+$('quit').onclick = () => { running = false; stopAudio(); $('quit').classList.add('hidden'); $('fxToggleHud').classList.add('hidden'); $('lyricsToggleHud').classList.add('hidden'); $('title').classList.remove('hidden'); refreshTops(); };
 
 renderCharPicker();
 updateHeroPreview(selectedCharMode === 'auto' ? CHARACTERS[0] : CHAR_MAP[selectedCharMode]);
